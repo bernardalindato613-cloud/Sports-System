@@ -58,6 +58,24 @@
   }
 }
 
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: white !important;
+  }
+  .premium-shadow {
+    box-shadow: none !important;
+  }
+  .card {
+    border: 1px solid #e2e8f0 !important;
+  }
+}
+
 .glass-effect {
   @apply bg-white/70 backdrop-blur-md border border-white/20;
 }

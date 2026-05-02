@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight } from "lucide-react";
+import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight, Calculator, FileCheck } from "lucide-react";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, Match } from "@/lib/types";
@@ -35,7 +34,7 @@ export default function DashboardPage() {
   const stats = {
     totalTeams: allTeams?.length || 0,
     totalMatches: recentMatches?.length || 0,
-    topScorer: topTeams?.[0]?.name || "N/A"
+    activeLeader: topTeams?.[0]?.name || "None"
   };
 
   const getTeamName = (id: string) => allTeams?.find(t => t.id === id)?.name || "Unknown";
@@ -43,13 +42,13 @@ export default function DashboardPage() {
   if (teamsLoading || matchesLoading) {
     return (
       <div className="space-y-8 animate-pulse">
-        <div className="h-10 w-64 bg-slate-200 rounded mb-8" />
+        <div className="h-12 w-64 bg-slate-200 rounded-2xl mb-8" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[1, 2, 3].map(i => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Skeleton className="h-[400px] w-full rounded-2xl" />
-          <Skeleton className="h-[400px] w-full rounded-2xl" />
+          <Skeleton className="h-[400px] w-full rounded-[2.5rem]" />
+          <Skeleton className="h-[400px] w-full rounded-[2.5rem]" />
         </div>
       </div>
     );
@@ -59,57 +58,59 @@ export default function DashboardPage() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900">Tournament Hub</h2>
-          <p className="text-slate-500 font-medium">Analytics and real-time performance tracking.</p>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900">Tabulation Center</h2>
+          <p className="text-slate-500 font-medium">Real-time computation and official standing verification.</p>
         </div>
-        <Link href="/standings">
-          <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 transition-colors">
-            View Live Standings <ChevronRight className="w-3 h-3 ml-2" />
-          </Badge>
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/standings">
+            <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 transition-colors">
+              Live Rankings <ChevronRight className="w-3 h-3 ml-2" />
+            </Badge>
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="rounded-[1.5rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider">Total Teams</CardTitle>
+            <CardTitle className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registries</CardTitle>
             <div className="p-2 bg-blue-50 rounded-xl"><Users className="w-5 h-5 text-blue-600" /></div>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black text-slate-900">{stats.totalTeams}</div>
-            <p className="text-xs text-slate-400 mt-1">Active participants</p>
+            <p className="text-xs text-slate-400 mt-1">Validated Participants</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[1.5rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow border-l-4 border-l-amber-400">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider">Current Leader</CardTitle>
+            <CardTitle className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Leader</CardTitle>
             <div className="p-2 bg-amber-50 rounded-xl"><Trophy className="w-5 h-5 text-amber-500" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-slate-900 truncate">{stats.topScorer}</div>
-            <p className="text-xs text-slate-400 mt-1">Rank 1 Standing</p>
+            <div className="text-3xl font-black text-slate-900 truncate">{stats.activeLeader}</div>
+            <p className="text-xs text-slate-400 mt-1">Automatic Rank 1</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[1.5rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-gradient-to-br from-white to-slate-50 premium-shadow">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider">Matches</CardTitle>
-            <div className="p-2 bg-indigo-50 rounded-xl"><Swords className="w-5 h-5 text-indigo-600" /></div>
+            <CardTitle className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Encoded Results</CardTitle>
+            <div className="p-2 bg-indigo-50 rounded-xl"><FileCheck className="w-5 h-5 text-indigo-600" /></div>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-black text-slate-900">{stats.totalMatches}</div>
-            <p className="text-xs text-slate-400 mt-1">Completed events</p>
+            <p className="text-xs text-slate-400 mt-1">Verified Entries</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="rounded-[2rem] border-none premium-shadow bg-white overflow-hidden">
+        <Card className="rounded-[2.5rem] border-none premium-shadow bg-white overflow-hidden">
           <CardHeader className="border-b border-slate-50 bg-slate-50/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black">
-              <TrendingUp className="text-primary w-6 h-6" />
-              Power Rankings
+              <Calculator className="text-primary w-6 h-6" />
+              Real-time Tabulation
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
@@ -119,66 +120,62 @@ export default function DashboardPage() {
                   <div key={team.id} className="group flex items-center justify-between p-5 rounded-2xl bg-slate-50/50 hover:bg-white border border-transparent hover:border-slate-100 transition-all duration-300">
                     <div className="flex items-center gap-6">
                       <div className={`flex items-center justify-center w-10 h-10 rounded-2xl font-black text-lg ${
-                        index === 0 ? "bg-amber-100 text-amber-600" : 
-                        index === 1 ? "bg-slate-200 text-slate-600" :
-                        index === 2 ? "bg-orange-100 text-orange-600" : "bg-slate-100 text-slate-400"
+                        index === 0 ? "bg-amber-100 text-amber-600" : "bg-slate-100 text-slate-400"
                       }`}>
                         {index + 1}
                       </div>
                       <div>
                         <span className="text-lg font-bold text-slate-800">{team.name}</span>
-                        <div className="flex gap-3 text-[10px] uppercase font-bold text-slate-400 mt-0.5 tracking-tighter">
-                          <span>W: {team.wins}</span>
-                          <span>L: {team.losses}</span>
-                          <span>D: {team.draws}</span>
+                        <div className="flex gap-3 text-[9px] uppercase font-black text-slate-400 mt-0.5 tracking-tight">
+                          <span>Verified Wins: {team.wins}</span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="text-2xl font-black text-primary">{team.points}</div>
-                      <div className="text-[10px] uppercase font-black text-slate-400">Points</div>
+                      <div className="text-[10px] uppercase font-black text-slate-400">Total Pts</div>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="py-20 text-center">
-                  <p className="text-slate-400 font-medium">No team rankings available.</p>
+                  <p className="text-slate-400 font-medium">No results found for tabulation.</p>
                 </div>
               )}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none premium-shadow bg-white overflow-hidden">
+        <Card className="rounded-[2.5rem] border-none premium-shadow bg-white overflow-hidden">
           <CardHeader className="border-b border-slate-50 bg-slate-50/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black">
               <Clock className="text-indigo-600 w-6 h-6" />
-              Recent Results
+              Latest Verifications
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
             <div className="space-y-4">
               {recentMatches && recentMatches.length > 0 ? (
                 recentMatches.map((match) => (
-                  <div key={match.id} className="flex items-center justify-between p-4 rounded-xl border-b border-slate-50 last:border-0 hover:bg-slate-50/30 transition-colors">
+                  <div key={match.id} className="flex items-center justify-between p-4 rounded-2xl border border-slate-50 bg-slate-50/30 hover:bg-white transition-all">
                     <div className="flex-1">
                       <div className="flex items-center gap-4 text-sm font-bold text-slate-700">
-                        <span className="flex-1 text-right">{getTeamName(match.teamAId)}</span>
-                        <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1 rounded-lg font-mono text-lg">
+                        <span className="flex-1 text-right truncate">{getTeamName(match.teamAId)}</span>
+                        <div className="flex items-center gap-2 bg-slate-900 text-white px-3 py-1 rounded-xl font-mono text-base">
                           <span>{match.scoreA}</span>
-                          <span className="text-slate-500 font-normal">:</span>
+                          <span className="text-slate-600">:</span>
                           <span>{match.scoreB}</span>
                         </div>
-                        <span className="flex-1 text-left">{getTeamName(match.teamBId)}</span>
+                        <span className="flex-1 text-left truncate">{getTeamName(match.teamBId)}</span>
                       </div>
-                      <p className="text-center text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-widest">{match.date}</p>
+                      <p className="text-center text-[9px] text-slate-400 mt-2 font-black uppercase tracking-widest">{match.date}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-                  <Swords className="w-16 h-16 mb-4 opacity-10" />
-                  <p className="font-medium">Waiting for match data...</p>
+                <div className="flex flex-col items-center justify-center py-20 text-slate-300">
+                  <Swords className="w-12 h-12 mb-4 opacity-10" />
+                  <p className="font-medium text-sm">Awaiting first encoding...</p>
                 </div>
               )}
             </div>
