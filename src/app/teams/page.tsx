@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import { collection, doc, serverTimestamp } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { Team } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,11 @@ export default function TeamsPage() {
       return;
     }
 
-    addDocumentNonBlocking(collection(firestore, "teams"), {
+    // Generate a reference with a client-side ID to satisfy security rules
+    const teamRef = doc(collection(firestore, "teams"));
+    
+    setDocumentNonBlocking(teamRef, {
+      id: teamRef.id, // Essential for satisfying 'request.resource.data.id == teamId' rule
       name: newTeamName,
       wins: 0,
       losses: 0,
@@ -58,7 +63,7 @@ export default function TeamsPage() {
       scoreFor: 0,
       scoreAgainst: 0,
       createdAt: serverTimestamp(),
-    });
+    }, { merge: true });
     
     setNewTeamName("");
     setIsAddOpen(false);
