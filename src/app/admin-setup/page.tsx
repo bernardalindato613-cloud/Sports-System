@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -13,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, ArrowLeft, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
@@ -80,10 +79,12 @@ export default function AdminSetupPage() {
       
       <div className="w-full max-w-md relative z-10 space-y-8">
         <div className="text-center space-y-4">
-          <Link href="/login" className="inline-flex items-center gap-2 text-slate-500 hover:text-white font-bold transition-colors group mb-4">
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            Back to Portal
-          </Link>
+          <Button variant="ghost" asChild className="inline-flex items-center gap-2 text-slate-500 hover:text-white font-bold transition-colors group mb-4">
+            <Link href="/login">
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+              Back to Portal
+            </Link>
+          </Button>
           <div className="flex justify-center">
             <div className="w-20 h-20 bg-primary rounded-3xl flex items-center justify-center shadow-2xl shadow-primary/20">
               <ShieldCheck className="w-10 h-10 text-white" />
