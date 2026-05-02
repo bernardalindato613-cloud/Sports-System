@@ -1,7 +1,8 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert } from "lucide-react";
+import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle } from "lucide-react";
 import { collection, query, orderBy, limit, doc } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { Team, Match } from "@/lib/types";
@@ -9,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+
+const AUTHORIZED_ADMIN_EMAIL = "admin@Sports.com";
 
 export default function DashboardPage() {
   const firestore = useFirestore();
@@ -18,8 +21,10 @@ export default function DashboardPage() {
     user ? doc(firestore, "roles_admin", user.uid) : null,
     [firestore, user]
   );
-  const { data: adminData } = useDoc(adminDocRef);
+  const { data: adminData, isLoading: adminLoading } = useDoc(adminDocRef);
+  
   const isAdmin = !!adminData;
+  const isAuthorizedPending = user?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase() && !isAdmin;
 
   const teamsQuery = useMemoFirebase(() => 
     query(collection(firestore, "teams"), orderBy("points", "desc"), limit(4)),
@@ -48,7 +53,7 @@ export default function DashboardPage() {
 
   const getTeamName = (id: string) => allTeams?.find(t => t.id === id)?.name || "Unknown";
 
-  if (teamsLoading || matchesLoading) {
+  if (adminLoading || teamsLoading || matchesLoading) {
     return (
       <div className="space-y-8 animate-pulse">
         <div className="h-12 w-64 bg-slate-800 rounded-2xl mb-8" />
@@ -72,17 +77,21 @@ export default function DashboardPage() {
           </h2>
           <p className="text-slate-400 font-medium">
             {isAdmin 
-              ? "Real-time computation and official standing verification."
+              ? "Official administrative console for real-time tournament management."
               : "Live tournament metrics and verified standings overview."}
           </p>
         </div>
         <div className="flex items-center gap-4">
-          {!isAdmin && (
-            <Badge variant="outline" className="px-4 py-2 rounded-full border-slate-800 text-slate-500 gap-2">
-              <ShieldAlert className="w-3 h-3" /> Viewer Access
+          {isAdmin ? (
+            <Badge className="px-4 py-2 rounded-full bg-primary/10 text-primary border-primary/20 gap-2 font-black uppercase text-[10px] tracking-widest">
+              <ShieldCheck className="w-3 h-3" /> Official Access
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="px-4 py-2 rounded-full border-slate-800 text-slate-500 gap-2 font-black uppercase text-[10px] tracking-widest">
+              <ShieldAlert className="w-3 h-3" /> Viewer Mode
             </Badge>
           )}
-          <Button variant="secondary" asChild className="rounded-full px-6 font-bold">
+          <Button variant="secondary" asChild className="rounded-full px-6 font-bold bg-slate-800 hover:bg-slate-700 text-white">
             <Link href="/standings">
               Full Rankings <ChevronRight className="w-4 h-4 ml-2" />
             </Link>
@@ -90,8 +99,71 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {isAuthorizedPending && (
+        <Card className="rounded-[2rem] border-none bg-amber-900/20 border-l-4 border-l-amber-500 overflow-hidden">
+          <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-amber-500/20 rounded-2xl">
+                <AlertTriangle className="w-6 h-6 text-amber-500" />
+              </div>
+              <div>
+                <h4 className="font-black text-white text-lg">Administrative Action Required</h4>
+                <p className="text-amber-200/60 text-sm font-medium">Your email is authorized for official status. Verify your identity to activate tools.</p>
+              </div>
+            </div>
+            <Button asChild className="bg-amber-500 hover:bg-amber-600 text-black font-black rounded-xl h-12 px-8">
+              <Link href="/admin-setup">Activate Official Privileges</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {isAdmin && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+            <Link href="/teams">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-3 bg-blue-900/30 rounded-2xl group-hover:scale-110 transition-transform">
+                  <PlusCircle className="w-6 h-6 text-blue-400" />
+                </div>
+                <div>
+                  <h4 className="font-black text-white">Register Team</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Add Participant</p>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+            <Link href="/matches">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-3 bg-primary/20 rounded-2xl group-hover:scale-110 transition-transform">
+                  <Calculator className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h4 className="font-black text-white">Encode Score</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Tabulate Match</p>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+            <Link href="/officials">
+              <CardContent className="p-6 flex items-center gap-4">
+                <div className="p-3 bg-indigo-900/30 rounded-2xl group-hover:scale-110 transition-transform">
+                  <UserCheck className="w-6 h-6 text-indigo-400" />
+                </div>
+                <div>
+                  <h4 className="font-black text-white">Verify Officials</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Access Registry</p>
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border border-white/5">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Registries</CardTitle>
             <div className="p-2 bg-blue-900/20 rounded-xl"><Users className="w-5 h-5 text-blue-400" /></div>
@@ -113,7 +185,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border border-white/5">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Encoded Results</CardTitle>
             <div className="p-2 bg-indigo-900/20 rounded-xl"><FileCheck className="w-5 h-5 text-indigo-400" /></div>
@@ -126,7 +198,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden">
+        <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
           <CardHeader className="border-b border-slate-800 bg-slate-900/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black text-white">
               <Calculator className="text-primary w-6 h-6" />
@@ -166,7 +238,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden">
+        <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
           <CardHeader className="border-b border-slate-800 bg-slate-900/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black text-white">
               <Clock className="text-indigo-400 w-6 h-6" />
