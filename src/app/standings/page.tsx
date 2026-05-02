@@ -3,10 +3,10 @@
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, StandingEntry } from "@/lib/types";
 import { collection, query, orderBy } from "firebase/firestore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Medal, Star, ChevronUp, ChevronDown, ArrowLeft } from "lucide-react";
+import { Trophy, Star, ChevronUp, ChevronDown, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -18,7 +18,7 @@ export default function StandingsPage() {
     [firestore]
   );
 
-  const { data: teams, isLoading } = useCollection<Team>(teamsQuery);
+  const { data: teams } = useCollection<Team>(teamsQuery);
 
   const standings: StandingEntry[] = (teams || []).map(data => ({
     ...data,
@@ -31,12 +31,12 @@ export default function StandingsPage() {
   });
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-700">
+    <div className="space-y-8 animate-in fade-in duration-700 max-w-7xl mx-auto p-8">
       <div className="flex flex-col gap-4">
-        <Link href="/dashboard">
+        <Link href="/">
           <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900">
             <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
+            Back to Home
           </Button>
         </Link>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -75,7 +75,6 @@ export default function StandingsPage() {
             <TableBody>
               {standings.length > 0 ? (
                 standings.map((team, index) => {
-                  const isTop3 = index < 3;
                   return (
                     <TableRow key={team.id} className={index % 2 === 0 ? "bg-white" : "bg-slate-50/30"}>
                       <TableCell className="text-center">
@@ -115,7 +114,7 @@ export default function StandingsPage() {
                 <TableRow>
                   <TableCell colSpan={10} className="h-48 text-center">
                     <div className="flex flex-col items-center gap-2 text-slate-400">
-                      <Star className="w-12 h-12 opacity-10 animate-spin-slow" />
+                      <Star className="w-12 h-12 opacity-10" />
                       <p className="font-bold uppercase tracking-widest text-xs">Waiting for competition data...</p>
                     </div>
                   </TableCell>

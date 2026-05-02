@@ -7,7 +7,6 @@ import { collection, query, orderBy, limit } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, Match } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { format } from "date-fns";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
