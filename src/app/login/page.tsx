@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,20 +8,18 @@ import {
   createUserWithEmailAndPassword,
   updateProfile
 } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import { useAuth, useFirestore } from "@/firebase";
+import { useAuth } from "@/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, ArrowLeft, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { Trophy, ArrowLeft, Loader2, AlertCircle, UserCircle } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const auth = useAuth();
-  const db = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   
@@ -36,7 +35,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await signInWithEmailAndPassword(auth, loginData.email, loginData.password);
-      toast({ title: "Access Granted", description: "Authenticated as Official Admin." });
+      toast({ title: "Welcome back", description: "Successfully authenticated." });
       router.push("/dashboard");
     } catch (err: any) {
       setError(err.message || "Failed to sign in. Check your credentials.");
@@ -53,22 +52,12 @@ export default function LoginPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, registerData.email, registerData.password);
       const user = userCredential.user;
 
-      // 1. Update Profile
+      // Update Profile display name
       await updateProfile(user, { displayName: registerData.name });
 
-      // 2. Initialize Admin Status in Firestore
-      // This document is checked by security rules to grant write access.
-      await setDoc(doc(db, "roles_admin", user.uid), {
-        uid: user.uid,
-        email: user.email,
-        displayName: registerData.name,
-        role: "admin",
-        createdAt: new Date().toISOString()
-      });
-
       toast({ 
-        title: "Account Initialized", 
-        description: "Administrative credentials created successfully." 
+        title: "Account Created", 
+        description: "Your viewer account is ready." 
       });
       router.push("/dashboard");
     } catch (err: any) {
@@ -96,7 +85,7 @@ export default function LoginPage() {
             </div>
           </div>
           <h1 className="text-4xl font-black text-white tracking-tight">Arena<span className="text-primary">Portal</span></h1>
-          <p className="text-slate-400 font-medium">Official Tabulation Credential Access</p>
+          <p className="text-slate-400 font-medium">Access ArenaLeader Portal</p>
         </div>
 
         {error && (
@@ -117,10 +106,10 @@ export default function LoginPage() {
               <TabsContent value="login" className="mt-0">
                 <form onSubmit={handleLogin} className="space-y-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Email</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Email Address</Label>
                     <Input 
                       type="email" 
-                      placeholder="admin@arena.com"
+                      placeholder="name@example.com"
                       required
                       value={loginData.email}
                       onChange={(e) => setLoginData({...loginData, email: e.target.value})}
@@ -128,7 +117,7 @@ export default function LoginPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Access Token</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Password</Label>
                     <Input 
                       type="password" 
                       placeholder="••••••••"
@@ -139,7 +128,7 @@ export default function LoginPage() {
                     />
                   </div>
                   <Button type="submit" className="w-full h-14 font-black rounded-2xl text-md bg-primary hover:bg-primary/90 transition-all shadow-lg shadow-primary/20" disabled={isLoading}>
-                    {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Sign In to Arena"}
+                    {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Sign In"}
                   </Button>
                 </form>
               </TabsContent>
@@ -147,9 +136,9 @@ export default function LoginPage() {
               <TabsContent value="register" className="mt-0">
                 <form onSubmit={handleRegister} className="space-y-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Name</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Full Name</Label>
                     <Input 
-                      placeholder="Identity of Official"
+                      placeholder="Your name"
                       required
                       value={registerData.name}
                       onChange={(e) => setRegisterData({...registerData, name: e.target.value})}
@@ -157,10 +146,10 @@ export default function LoginPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Email</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Email Address</Label>
                     <Input 
                       type="email" 
-                      placeholder="email@arena.com"
+                      placeholder="email@example.com"
                       required
                       value={registerData.email}
                       onChange={(e) => setRegisterData({...registerData, email: e.target.value})}
@@ -168,7 +157,7 @@ export default function LoginPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Create Access Token</Label>
+                    <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Password</Label>
                     <Input 
                       type="password" 
                       placeholder="Minimum 6 characters"
@@ -178,18 +167,21 @@ export default function LoginPage() {
                       className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
                     />
                   </div>
-                  <div className="flex items-center gap-3 p-4 bg-primary/10 rounded-2xl border border-primary/20">
-                    <ShieldCheck className="w-5 h-5 text-primary" />
-                    <p className="text-[10px] font-bold text-primary-foreground/80 leading-tight">By registering, you will be initialized as a certified Administrative Official.</p>
-                  </div>
                   <Button type="submit" className="w-full h-14 font-black rounded-2xl text-md bg-primary hover:bg-primary/90 transition-all shadow-lg shadow-primary/20" disabled={isLoading}>
-                    {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Initialize Admin Account"}
+                    {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Create Account"}
                   </Button>
                 </form>
               </TabsContent>
             </CardContent>
           </Tabs>
         </Card>
+
+        <div className="text-center">
+          <Link href="/admin-setup" className="inline-flex items-center gap-2 text-slate-500 hover:text-primary transition-colors text-xs font-bold">
+            <UserCircle className="w-4 h-4" />
+            Initialize as Administrative Official
+          </Link>
+        </div>
 
         <p className="text-center text-[10px] text-slate-500 font-black uppercase tracking-[0.3em]">
           Secure End-to-End Tabulation Registry
