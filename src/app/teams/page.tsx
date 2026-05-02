@@ -88,35 +88,35 @@ export default function TeamsPage() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col gap-4">
         <Link href="/dashboard">
-          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold transition-colors">
+          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-white font-bold transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
           </Button>
         </Link>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">Teams</h2>
-            <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Manage participating sports organizations and rosters.</p>
+            <h2 className="text-4xl font-black tracking-tight text-white">Teams</h2>
+            <p className="text-slate-400 font-medium mt-1">Manage participating sports organizations and rosters.</p>
           </div>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button className="h-12 px-8 text-md font-bold gap-3 rounded-2xl premium-shadow bg-primary hover:bg-primary/90 transition-all">
+              <Button className="h-12 px-8 text-md font-bold gap-3 rounded-2xl premium-shadow bg-primary">
                 <Plus className="w-5 h-5" />
                 New Team
               </Button>
             </DialogTrigger>
-            <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow bg-white dark:bg-slate-900">
+            <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow bg-slate-900">
               <DialogHeader>
-                <DialogTitle className="text-2xl font-black dark:text-white">Add New Team</DialogTitle>
+                <DialogTitle className="text-2xl font-black text-white">Add New Team</DialogTitle>
               </DialogHeader>
               <div className="py-6 space-y-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Official Organization Name</label>
+                  <label className="text-xs font-black uppercase text-slate-500 tracking-widest">Official Organization Name</label>
                   <Input 
                     placeholder="e.g. Phoenix Suns" 
                     value={newTeamName} 
                     onChange={(e) => setNewTeamName(e.target.value)}
-                    className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white"
+                    className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white"
                   />
                 </div>
               </div>
@@ -129,45 +129,45 @@ export default function TeamsPage() {
         </div>
       </div>
 
-      <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-900 premium-shadow">
+      <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-slate-900 premium-shadow">
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+            <TableHeader className="bg-slate-950/50 border-b border-slate-800">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-16 text-center font-black uppercase text-[10px] tracking-widest py-6 text-slate-500">ID</TableHead>
-                <TableHead className="font-black uppercase text-[10px] tracking-widest py-6 text-slate-500">Team Identity</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-widest py-6 text-slate-500">Status</TableHead>
-                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest py-6 pr-8 text-slate-500">Actions</TableHead>
+                <TableHead className="w-16 text-center font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">ID</TableHead>
+                <TableHead className="font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Team Identity</TableHead>
+                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Status</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-[0.2em] py-6 pr-8 text-slate-500">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {teams && teams.length > 0 ? (
                 teams.map((team, index) => (
-                  <TableRow key={team.id} className="group transition-colors border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+                  <TableRow key={team.id} className="group transition-colors border-slate-800/50 hover:bg-slate-800/30">
                     <TableCell className="text-center">
-                      <div className="w-8 h-8 mx-auto flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-bold text-xs">
+                      <div className="w-8 h-8 mx-auto flex items-center justify-center rounded-lg bg-slate-800 text-slate-500 font-bold text-xs">
                         {index + 1}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center border border-white/50 dark:border-slate-700/50 shadow-sm">
-                          <Shield className="w-5 h-5 text-slate-400 dark:text-slate-600" />
+                        <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center border border-slate-700 shadow-sm">
+                          <Shield className="w-5 h-5 text-slate-600" />
                         </div>
                         <div>
-                          <p className="font-black text-slate-800 dark:text-slate-200 text-lg group-hover:text-primary transition-colors">{team.name}</p>
-                          <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tight">Registered Member</p>
+                          <p className="font-black text-slate-200 text-lg group-hover:text-primary transition-colors">{team.name}</p>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">Registered Member</p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
-                      <Badge variant="secondary" className="bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400 border-none font-black text-[10px] uppercase px-3">Active</Badge>
+                      <Badge variant="secondary" className="bg-green-900/20 text-green-400 border-none font-black text-[10px] uppercase px-3">Active</Badge>
                     </TableCell>
                     <TableCell className="text-right pr-8 space-x-1">
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="rounded-xl hover:bg-white dark:hover:bg-slate-800 hover:shadow-md dark:hover:shadow-none transition-all text-slate-400 dark:text-slate-500 hover:text-primary"
+                        className="rounded-xl transition-all text-slate-500 hover:text-primary"
                         onClick={() => {
                           setEditingTeam(team);
                           setIsEditOpen(true);
@@ -178,7 +178,7 @@ export default function TeamsPage() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 hover:shadow-md dark:hover:shadow-none transition-all text-slate-400 dark:text-slate-500 hover:text-destructive"
+                        className="rounded-xl transition-all text-slate-500 hover:text-destructive"
                         onClick={() => handleDeleteTeam(team.id, team.name)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -188,17 +188,21 @@ export default function TeamsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-64 text-center">
-                    <div className="flex flex-col items-center justify-center gap-4">
-                      <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800/50 rounded-full flex items-center justify-center">
-                        <Users className="w-10 h-10 text-slate-200 dark:text-slate-700" />
+                  <TableCell colSpan={4} className="h-[400px] text-center bg-slate-900/30">
+                    <div className="flex flex-col items-center justify-center gap-6">
+                      <div className="w-24 h-24 bg-slate-800/40 rounded-full flex items-center justify-center border border-white/5 shadow-inner">
+                        <Users className="w-10 h-10 text-slate-600" />
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-widest text-sm">Roster is empty</p>
-                        <p className="text-slate-300 dark:text-slate-600 text-xs font-medium">Create your first team to start the tournament.</p>
+                      <div className="space-y-2">
+                        <p className="text-slate-400 font-black uppercase tracking-[0.25em] text-base">Roster is empty</p>
+                        <p className="text-slate-500 text-sm font-medium">Create your first team to start the tournament.</p>
                       </div>
-                      <Button variant="outline" size="sm" onClick={() => setIsAddOpen(true)} className="rounded-xl font-bold mt-2 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800">
-                        <Plus className="w-4 h-4 mr-2" /> Quick Add
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setIsAddOpen(true)} 
+                        className="rounded-2xl font-black mt-4 border-slate-800 bg-black text-white hover:bg-slate-900 hover:text-white px-8 h-12 transition-all shadow-xl"
+                      >
+                        <Plus className="w-5 h-5 mr-2" /> Quick Add
                       </Button>
                     </div>
                   </TableCell>
@@ -210,17 +214,17 @@ export default function TeamsPage() {
       </Card>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow bg-white dark:bg-slate-900">
+        <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow bg-slate-900">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black dark:text-white">Edit Team Details</DialogTitle>
+            <DialogTitle className="text-2xl font-black text-white">Edit Team Details</DialogTitle>
           </DialogHeader>
           <div className="py-6 space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Update Team Name</label>
+              <label className="text-xs font-black uppercase text-slate-500 tracking-widest">Update Team Name</label>
               <Input 
                 value={editingTeam?.name || ""} 
                 onChange={(e) => editingTeam && setEditingTeam({...editingTeam, name: e.target.value})}
-                className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white"
+                className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white"
               />
             </div>
           </div>

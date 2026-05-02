@@ -224,12 +224,12 @@ export default function MatchesPage() {
       <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-slate-900 premium-shadow">
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-black border-b border-slate-800">
+            <TableHeader className="bg-slate-950/50 border-b border-slate-800">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-40 font-black uppercase text-[10px] tracking-widest py-6 pl-8 text-slate-400">Entry Timestamp</TableHead>
-                <TableHead className="font-black uppercase text-[10px] tracking-widest py-6 text-slate-400">Participant Distribution</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-widest py-6 text-slate-400">Verified Result</TableHead>
-                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest py-6 pr-8 text-slate-400">Encoding Actions</TableHead>
+                <TableHead className="w-40 font-black uppercase text-[10px] tracking-[0.2em] py-6 pl-8 text-slate-500">Entry Timestamp</TableHead>
+                <TableHead className="font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Participant Distribution</TableHead>
+                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Verified Result</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-[0.2em] py-6 pr-8 text-slate-500">Encoding Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -268,13 +268,22 @@ export default function MatchesPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-64 text-center">
-                    <div className="flex flex-col items-center justify-center gap-4">
-                      <LayoutList className="w-10 h-10 text-slate-800" />
-                      <div className="space-y-1">
-                        <p className="text-slate-500 font-black uppercase tracking-widest text-sm">Registry is empty</p>
-                        <p className="text-slate-600 text-xs font-medium">Encode scores to begin automated tabulation.</p>
+                  <TableCell colSpan={4} className="h-[400px] text-center bg-slate-900/30">
+                    <div className="flex flex-col items-center justify-center gap-6">
+                      <div className="w-24 h-24 bg-slate-800/40 rounded-full flex items-center justify-center border border-white/5 shadow-inner">
+                        <LayoutList className="w-10 h-10 text-slate-600" />
                       </div>
+                      <div className="space-y-2">
+                        <p className="text-slate-400 font-black uppercase tracking-[0.25em] text-base">Registry is empty</p>
+                        <p className="text-slate-500 text-sm font-medium">Encode scores to begin automated tabulation.</p>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setIsDialogOpen(true)} 
+                        className="rounded-2xl font-black mt-4 border-slate-800 bg-black text-white hover:bg-slate-900 hover:text-white px-8 h-12 transition-all shadow-xl"
+                      >
+                        <ClipboardCheck className="w-5 h-5 mr-2" /> Quick Encode
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
