@@ -13,7 +13,8 @@ import {
   User as UserIcon,
   ShieldAlert,
   ShieldCheck,
-  UserCheck
+  UserCheck,
+  Activity
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { signOut } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, adminOnly: false },
@@ -35,7 +37,7 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -44,7 +46,7 @@ export function DashboardSidebar() {
     [firestore, user]
   );
   
-  const { data: adminData } = useDoc(adminDocRef);
+  const { data: adminData, isLoading: adminLoading } = useDoc(adminDocRef);
   const isAdmin = !!adminData;
 
   const handleLogout = async () => {
@@ -64,76 +66,97 @@ export function DashboardSidebar() {
       <div className="p-8">
         <Link href="/">
           <h1 className="text-2xl font-black text-white flex items-center gap-3 group">
-            <div className="p-2 bg-primary rounded-xl shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform">
+            <div className="p-2.5 bg-primary rounded-xl shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform">
               <Trophy className="w-6 h-6 text-white" />
             </div>
-            <span>Arena<span className="text-primary">Leader</span></span>
+            <div className="flex flex-col">
+              <span className="tracking-tighter">Arena<span className="text-primary font-black">Leader</span></span>
+              <span className="text-[8px] font-black uppercase text-slate-500 tracking-[0.3em] -mt-1">Pro Tabulation</span>
+            </div>
           </h1>
         </Link>
       </div>
       
-      <nav className="flex-1 px-6 space-y-1.5 mt-4">
-        <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.2em] mb-4 px-3">
-          {isAdmin ? "Admin Console" : "Viewer Portal"}
-        </p>
-        {filteredNavItems.map((item) => {
-          const isActive = pathname === item.href;
-          return (
-            <Link key={item.name} href={item.href}>
-              <span className={cn(
-                "group flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl cursor-pointer transition-all duration-200",
-                isActive 
-                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                  : "text-slate-400 hover:bg-slate-900 hover:text-white"
-              )}>
-                <div className="flex items-center gap-3">
-                  <item.icon className={cn("w-4.5 h-4.5 transition-transform group-hover:scale-110", isActive ? "text-white" : "text-slate-500")} />
-                  {item.name}
-                </div>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 text-white/50" />}
-              </span>
-            </Link>
-          );
-        })}
+      <nav className="flex-1 px-6 space-y-2 mt-4">
+        <div className="flex items-center gap-2 px-3 mb-4">
+          <Activity className="w-3 h-3 text-primary animate-pulse" />
+          <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.2em]">
+            {isAdmin ? "Official Console" : "Viewer Portal"}
+          </p>
+        </div>
+        {isUserLoading || adminLoading ? (
+          <div className="space-y-3 px-3">
+            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-10 w-full rounded-xl bg-slate-900/50" />)}
+          </div>
+        ) : (
+          filteredNavItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link key={item.name} href={item.href}>
+                <span className={cn(
+                  "group flex items-center justify-between px-4 py-3 text-sm font-black rounded-xl cursor-pointer transition-all duration-300",
+                  isActive 
+                    ? "bg-primary text-white shadow-xl shadow-primary/20" 
+                    : "text-slate-500 hover:bg-slate-900 hover:text-white"
+                )}>
+                  <div className="flex items-center gap-3">
+                    <item.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", isActive ? "text-white" : "text-slate-600")} />
+                    {item.name}
+                  </div>
+                  {isActive && <ChevronRight className="w-4 h-4 text-white/50" />}
+                </span>
+              </Link>
+            );
+          })
+        )}
       </nav>
 
       <div className="p-6 border-t border-slate-800 space-y-4">
-        {user && (
-          <div className="p-4 bg-slate-900/40 rounded-2xl border border-slate-800/50 flex items-center gap-3">
-            <Avatar className="h-10 w-10 border-2 border-primary/20">
+        {isUserLoading ? (
+          <div className="flex items-center gap-3 p-4">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div className="space-y-2">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-2 w-16" />
+            </div>
+          </div>
+        ) : user ? (
+          <div className="p-4 bg-slate-900/60 rounded-2xl border border-white/5 flex items-center gap-3">
+            <Avatar className="h-10 w-10 border-2 border-primary/20 ring-4 ring-black">
               <AvatarImage src={user.photoURL || ""} />
-              <AvatarFallback className="bg-slate-800 text-slate-400 font-bold uppercase">
+              <AvatarFallback className="bg-slate-800 text-primary font-black uppercase text-xs">
                 {user.displayName?.charAt(0) || user.email?.charAt(0) || <UserIcon className="w-4 h-4" />}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black text-white truncate">{user.displayName || "User"}</p>
+              <p className="text-xs font-black text-white truncate uppercase tracking-tight">{user.displayName || "Official"}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 {isAdmin ? (
                   <div className="flex items-center gap-1">
                     <ShieldCheck className="w-2.5 h-2.5 text-primary" />
-                    <span className="text-[9px] font-black text-primary uppercase tracking-tighter">Verified Official</span>
+                    <span className="text-[8px] font-black text-primary uppercase tracking-tighter">Verified Official</span>
                   </div>
                 ) : (
                   <div className="flex items-center gap-1">
-                    <ShieldAlert className="w-2.5 h-2.5 text-slate-500" />
-                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-tighter">Viewer Mode</span>
+                    <ShieldAlert className="w-2.5 h-2.5 text-slate-600" />
+                    <span className="text-[8px] font-black text-slate-600 uppercase tracking-tighter">Viewer Mode</span>
                   </div>
                 )}
               </div>
             </div>
           </div>
-        )}
+        ) : null}
         
         <Button 
           variant="ghost" 
-          className="w-full justify-start text-slate-500 hover:text-destructive hover:bg-destructive/10 rounded-xl h-12 font-bold transition-all"
+          className="w-full justify-start text-slate-500 hover:text-destructive hover:bg-destructive/10 rounded-xl h-12 font-black transition-all group"
           onClick={handleLogout}
         >
-          <LogOut className="w-5 h-5 mr-3" />
-          Logout Arena
+          <LogOut className="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" />
+          Logout Session
         </Button>
       </div>
     </div>
   );
 }
+

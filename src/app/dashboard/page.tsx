@@ -2,7 +2,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle, User as UserIcon } from "lucide-react";
 import { collection, query, orderBy, limit, doc } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { Team, Match } from "@/lib/types";
@@ -10,12 +10,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const AUTHORIZED_ADMIN_EMAIL = "admin@Sports.com";
 
 export default function DashboardPage() {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
   const adminDocRef = useMemoFirebase(() => 
     user ? doc(firestore, "roles_admin", user.uid) : null,
@@ -53,10 +54,16 @@ export default function DashboardPage() {
 
   const getTeamName = (id: string) => allTeams?.find(t => t.id === id)?.name || "Unknown";
 
-  if (adminLoading || teamsLoading || matchesLoading) {
+  if (isUserLoading || adminLoading || teamsLoading || matchesLoading) {
     return (
-      <div className="space-y-8 animate-pulse">
-        <div className="h-12 w-64 bg-slate-800 rounded-2xl mb-8" />
+      <div className="space-y-8 animate-pulse p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <Skeleton className="h-14 w-14 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-8 w-64" />
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[1, 2, 3].map(i => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
         </div>
@@ -70,49 +77,60 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-4xl font-black tracking-tight text-white">
-            {isAdmin ? "Tabulation Center" : "Viewer Portal"}
-          </h2>
-          <p className="text-slate-400 font-medium">
-            {isAdmin 
-              ? "Official administrative console for real-time tournament management."
-              : "Live tournament metrics and verified standings overview."}
-          </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-slate-900/40 p-8 rounded-[2.5rem] border border-white/5">
+        <div className="flex items-center gap-6">
+          <Avatar className="h-20 w-20 border-4 border-primary/20 shadow-2xl">
+            <AvatarImage src={user?.photoURL || ""} />
+            <AvatarFallback className="bg-primary text-white text-2xl font-black uppercase">
+              {user?.displayName?.charAt(0) || user?.email?.charAt(0) || <UserIcon className="w-8 h-8" />}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="text-xs font-black uppercase text-slate-500 tracking-[0.2em] mb-1">
+              Welcome back, {user?.displayName || "Official"}
+            </p>
+            <h2 className="text-4xl font-black tracking-tight text-white">
+              {isAdmin ? "Tabulation Center" : "Viewer Portal"}
+            </h2>
+            <div className="flex items-center gap-3 mt-3">
+              {isAdmin ? (
+                <Badge className="px-3 py-1 rounded-full bg-primary/20 text-primary border-primary/30 gap-1.5 font-black uppercase text-[10px] tracking-widest">
+                  <ShieldCheck className="w-3 h-3" /> Verified Official Status
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="px-3 py-1 rounded-full border-slate-800 text-slate-500 gap-1.5 font-black uppercase text-[10px] tracking-widest">
+                  <ShieldAlert className="w-3 h-3" /> Viewer Access Mode
+                </Badge>
+              )}
+              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tighter">{user?.email}</span>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-4">
-          {isAdmin ? (
-            <Badge className="px-4 py-2 rounded-full bg-primary/10 text-primary border-primary/20 gap-2 font-black uppercase text-[10px] tracking-widest">
-              <ShieldCheck className="w-3 h-3" /> Official Access
-            </Badge>
-          ) : (
-            <Badge variant="outline" className="px-4 py-2 rounded-full border-slate-800 text-slate-500 gap-2 font-black uppercase text-[10px] tracking-widest">
-              <ShieldAlert className="w-3 h-3" /> Viewer Mode
-            </Badge>
-          )}
-          <Button variant="secondary" asChild className="rounded-full px-6 font-bold bg-slate-800 hover:bg-slate-700 text-white">
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" asChild className="rounded-full px-8 h-12 font-black bg-slate-800 hover:bg-slate-700 text-white shadow-xl">
             <Link href="/standings">
-              Full Rankings <ChevronRight className="w-4 h-4 ml-2" />
+              View All Standings <ChevronRight className="w-4 h-4 ml-2" />
             </Link>
           </Button>
         </div>
       </div>
 
       {isAuthorizedPending && (
-        <Card className="rounded-[2rem] border-none bg-amber-900/20 border-l-4 border-l-amber-500 overflow-hidden">
-          <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-amber-500/20 rounded-2xl">
-                <AlertTriangle className="w-6 h-6 text-amber-500" />
+        <Card className="rounded-[2rem] border-none bg-amber-900/20 border-l-4 border-l-amber-500 overflow-hidden shadow-2xl animate-bounce-subtle">
+          <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-6">
+              <div className="p-4 bg-amber-500 rounded-2xl shadow-lg shadow-amber-500/20">
+                <AlertTriangle className="w-8 h-8 text-black" />
               </div>
               <div>
-                <h4 className="font-black text-white text-lg">Administrative Action Required</h4>
-                <p className="text-amber-200/60 text-sm font-medium">Your email is authorized for official status. Verify your identity to activate tools.</p>
+                <h4 className="font-black text-white text-xl uppercase tracking-tight">Administrative Activation Required</h4>
+                <p className="text-amber-200/60 text-sm font-medium mt-1">
+                  Logged in as {user?.email}. You are authorized for official status. Complete identity verification to unlock management tools.
+                </p>
               </div>
             </div>
-            <Button asChild className="bg-amber-500 hover:bg-amber-600 text-black font-black rounded-xl h-12 px-8">
-              <Link href="/admin-setup">Activate Official Privileges</Link>
+            <Button asChild className="bg-amber-500 hover:bg-amber-600 text-black font-black rounded-2xl h-14 px-10 shadow-xl shadow-amber-500/20 text-md">
+              <Link href="/admin-setup">Initialize Official Role</Link>
             </Button>
           </CardContent>
         </Card>
@@ -120,41 +138,41 @@ export default function DashboardPage() {
 
       {isAdmin && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer premium-shadow" asChild>
             <Link href="/teams">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-3 bg-blue-900/30 rounded-2xl group-hover:scale-110 transition-transform">
-                  <PlusCircle className="w-6 h-6 text-blue-400" />
+              <CardContent className="p-8 flex items-center gap-5">
+                <div className="p-4 bg-blue-900/30 rounded-2xl group-hover:scale-110 transition-transform">
+                  <PlusCircle className="w-8 h-8 text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="font-black text-white">Register Team</h4>
-                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Add Participant</p>
+                  <h4 className="font-black text-white text-lg">Register Team</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-widest mt-0.5">Manage Roster</p>
                 </div>
               </CardContent>
             </Link>
           </Card>
-          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer premium-shadow" asChild>
             <Link href="/matches">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-3 bg-primary/20 rounded-2xl group-hover:scale-110 transition-transform">
-                  <Calculator className="w-6 h-6 text-primary" />
+              <CardContent className="p-8 flex items-center gap-5">
+                <div className="p-4 bg-primary/20 rounded-2xl group-hover:scale-110 transition-transform">
+                  <Calculator className="w-8 h-8 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-black text-white">Encode Score</h4>
-                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Tabulate Match</p>
+                  <h4 className="font-black text-white text-lg">Encode Score</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-widest mt-0.5">Official Tabulation</p>
                 </div>
               </CardContent>
             </Link>
           </Card>
-          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer" asChild>
+          <Card className="rounded-[2rem] border-none bg-slate-900 hover:bg-slate-800/80 transition-all border border-white/5 group cursor-pointer premium-shadow" asChild>
             <Link href="/officials">
-              <CardContent className="p-6 flex items-center gap-4">
-                <div className="p-3 bg-indigo-900/30 rounded-2xl group-hover:scale-110 transition-transform">
-                  <UserCheck className="w-6 h-6 text-indigo-400" />
+              <CardContent className="p-8 flex items-center gap-5">
+                <div className="p-4 bg-indigo-900/30 rounded-2xl group-hover:scale-110 transition-transform">
+                  <UserCheck className="w-8 h-8 text-indigo-400" />
                 </div>
                 <div>
-                  <h4 className="font-black text-white">Verify Officials</h4>
-                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-tighter">Access Registry</p>
+                  <h4 className="font-black text-white text-lg">Verify Officials</h4>
+                  <p className="text-[10px] uppercase font-bold text-slate-500 tracking-widest mt-0.5">Identity Registry</p>
                 </div>
               </CardContent>
             </Link>
@@ -165,73 +183,73 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border border-white/5">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Registries</CardTitle>
+            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Validated Roster</CardTitle>
             <div className="p-2 bg-blue-900/20 rounded-xl"><Users className="w-5 h-5 text-blue-400" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-white">{stats.totalTeams}</div>
-            <p className="text-xs text-slate-500 mt-1">Validated Participants</p>
+            <div className="text-4xl font-black text-white">{stats.totalTeams}</div>
+            <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-tight">Participating Teams</p>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border-l-4 border-l-amber-400">
+        <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border-l-4 border-l-amber-500">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Active Leader</CardTitle>
+            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Rank 1 Leader</CardTitle>
             <div className="p-2 bg-amber-900/20 rounded-xl"><Trophy className="w-5 h-5 text-amber-500" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-white truncate">{stats.activeLeader}</div>
-            <p className="text-xs text-slate-500 mt-1">Automatic Rank 1</p>
+            <div className="text-4xl font-black text-white truncate">{stats.activeLeader}</div>
+            <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-tight">Tournament Leader</p>
           </CardContent>
         </Card>
 
         <Card className="rounded-[2rem] border-none shadow-sm bg-slate-900 premium-shadow border border-white/5">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Encoded Results</CardTitle>
+            <CardTitle className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Encoded Entries</CardTitle>
             <div className="p-2 bg-indigo-900/20 rounded-xl"><FileCheck className="w-5 h-5 text-indigo-400" /></div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-black text-white">{stats.totalMatches}</div>
-            <p className="text-xs text-slate-500 mt-1">Verified Entries</p>
+            <div className="text-4xl font-black text-white">{stats.totalMatches}</div>
+            <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-tight">Verified Results</p>
           </CardContent>
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
-          <CardHeader className="border-b border-slate-800 bg-slate-900/50">
-            <CardTitle className="flex items-center gap-2 text-xl font-black text-white">
-              <Calculator className="text-primary w-6 h-6" />
+          <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8">
+            <CardTitle className="flex items-center gap-3 text-2xl font-black text-white">
+              <Calculator className="text-primary w-8 h-8" />
               Real-time Standings
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-8">
             <div className="space-y-4">
               {topTeams && topTeams.length > 0 ? (
                 topTeams.map((team, index) => (
-                  <div key={team.id} className="group flex items-center justify-between p-5 rounded-2xl bg-slate-800/30 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all duration-300">
+                  <div key={team.id} className="group flex items-center justify-between p-6 rounded-2xl bg-slate-800/30 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all duration-300">
                     <div className="flex items-center gap-6">
-                      <div className={`flex items-center justify-center w-10 h-10 rounded-2xl font-black text-lg ${
-                        index === 0 ? "bg-amber-900/30 text-amber-400" : "bg-slate-800 text-slate-500"
+                      <div className={`flex items-center justify-center w-12 h-12 rounded-2xl font-black text-xl ${
+                        index === 0 ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20" : "bg-slate-950 text-slate-500 border border-white/5"
                       }`}>
                         {index + 1}
                       </div>
                       <div>
-                        <span className="text-lg font-bold text-white">{team.name}</span>
-                        <div className="flex gap-3 text-[9px] uppercase font-black text-slate-500 mt-0.5 tracking-tight">
+                        <span className="text-xl font-bold text-white group-hover:text-primary transition-colors">{team.name}</span>
+                        <div className="flex gap-3 text-[10px] uppercase font-black text-slate-500 mt-0.5 tracking-tight">
                           <span>Verified Wins: {team.wins}</span>
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-2xl font-black text-primary">{team.points}</div>
-                      <div className="text-[10px] uppercase font-black text-slate-500">Total Pts</div>
+                      <div className="text-3xl font-black text-primary">{team.points}</div>
+                      <div className="text-[10px] uppercase font-black text-slate-500 tracking-widest">Total Pts</div>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="py-20 text-center">
-                  <p className="text-slate-500 font-medium">No results found for tabulation.</p>
+                  <p className="text-slate-600 font-bold uppercase tracking-widest">No results found for tabulation.</p>
                 </div>
               )}
             </div>
@@ -239,35 +257,35 @@ export default function DashboardPage() {
         </Card>
 
         <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
-          <CardHeader className="border-b border-slate-800 bg-slate-900/50">
-            <CardTitle className="flex items-center gap-2 text-xl font-black text-white">
-              <Clock className="text-indigo-400 w-6 h-6" />
-              Latest Results
+          <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8">
+            <CardTitle className="flex items-center gap-3 text-2xl font-black text-white">
+              <Clock className="text-indigo-400 w-8 h-8" />
+              Latest Result Trace
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-6">
+          <CardContent className="p-8">
             <div className="space-y-4">
               {recentMatches && recentMatches.length > 0 ? (
                 recentMatches.map((match) => (
-                  <div key={match.id} className="flex items-center justify-between p-4 rounded-2xl border border-slate-800 bg-slate-800/20 hover:bg-slate-800 transition-all">
+                  <div key={match.id} className="flex items-center justify-between p-6 rounded-2xl border border-white/5 bg-slate-950 hover:bg-slate-900 transition-all">
                     <div className="flex-1">
-                      <div className="flex items-center gap-4 text-sm font-bold text-slate-300">
+                      <div className="flex items-center gap-6 text-md font-bold text-slate-300">
                         <span className="flex-1 text-right truncate">{getTeamName(match.teamAId)}</span>
-                        <div className="flex items-center gap-2 bg-slate-950 text-white px-3 py-1 rounded-xl font-mono text-base">
-                          <span>{match.scoreA}</span>
-                          <span className="text-slate-600">:</span>
-                          <span>{match.scoreB}</span>
+                        <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 text-white px-5 py-2 rounded-2xl font-mono text-xl font-black">
+                          <span className={match.scoreA > match.scoreB ? "text-primary" : ""}>{match.scoreA}</span>
+                          <span className="text-slate-800">:</span>
+                          <span className={match.scoreB > match.scoreA ? "text-primary" : ""}>{match.scoreB}</span>
                         </div>
                         <span className="flex-1 text-left truncate">{getTeamName(match.teamBId)}</span>
                       </div>
-                      <p className="text-center text-[9px] text-slate-500 mt-2 font-black uppercase tracking-widest">{match.date}</p>
+                      <p className="text-center text-[10px] text-slate-500 mt-3 font-black uppercase tracking-[0.2em]">{match.date}</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-slate-800">
-                  <Swords className="w-12 h-12 mb-4 opacity-10" />
-                  <p className="font-medium text-sm text-slate-600">Awaiting first encoding...</p>
+                <div className="flex flex-col items-center justify-center py-24 text-slate-800">
+                  <Swords className="w-16 h-16 mb-6 opacity-10" />
+                  <p className="font-bold uppercase tracking-widest text-slate-700">Awaiting first encoding...</p>
                 </div>
               )}
             </div>
@@ -277,3 +295,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
