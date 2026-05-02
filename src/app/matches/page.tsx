@@ -10,12 +10,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Trash2, Swords, Calendar, AlertCircle, ClipboardCheck, LayoutList } from "lucide-react";
+import { Trash2, Calendar, AlertCircle, ClipboardCheck, LayoutList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
-import { Badge } from "@/components/ui/badge";
 
 export default function MatchesPage() {
   const firestore = useFirestore();
@@ -155,8 +154,8 @@ export default function MatchesPage() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900">Score Encoding</h2>
-          <p className="text-slate-500 font-medium mt-1">Input scores for official validation and automated computation.</p>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">Score Encoding</h2>
+          <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">Input scores for official validation and automated computation.</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -165,44 +164,44 @@ export default function MatchesPage() {
               Encode New Score
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[450px] rounded-[2rem] p-8 border-none premium-shadow">
+          <DialogContent className="sm:max-w-[450px] rounded-[2rem] p-8 border-none premium-shadow bg-white dark:bg-slate-900">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black">Score Entry Portal</DialogTitle>
+              <DialogTitle className="text-2xl font-black dark:text-white">Score Entry Portal</DialogTitle>
             </DialogHeader>
             <div className="grid gap-6 py-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Team A</label>
+                  <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Team A</label>
                   <Select onValueChange={(v) => setForm({...form, teamAId: v})}>
-                    <SelectTrigger className="h-12 rounded-xl border-slate-200"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {teams?.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Final Score</label>
-                  <Input type="number" value={form.scoreA} onChange={(e) => setForm({...form, scoreA: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-200 text-center text-lg font-bold" />
+                  <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Final Score</label>
+                  <Input type="number" value={form.scoreA} onChange={(e) => setForm({...form, scoreA: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white text-center text-lg font-bold" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Team B</label>
+                  <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Team B</label>
                   <Select onValueChange={(v) => setForm({...form, teamBId: v})}>
-                    <SelectTrigger className="h-12 rounded-xl border-slate-200"><SelectValue placeholder="Select" /></SelectTrigger>
+                    <SelectTrigger className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
                       {teams?.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Final Score</label>
-                  <Input type="number" value={form.scoreB} onChange={(e) => setForm({...form, scoreB: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-200 text-center text-lg font-bold" />
+                  <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Final Score</label>
+                  <Input type="number" value={form.scoreB} onChange={(e) => setForm({...form, scoreB: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white text-center text-lg font-bold" />
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Competition Date</label>
-                <Input type="date" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} className="h-12 rounded-xl border-slate-200" />
+                <label className="text-[10px] font-black uppercase text-slate-400 dark:text-slate-500 tracking-widest">Competition Date</label>
+                <Input type="date" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} className="h-12 rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 dark:text-white" />
               </div>
             </div>
             <DialogFooter className="gap-2">
@@ -213,10 +212,10 @@ export default function MatchesPage() {
         </Dialog>
       </div>
 
-      <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl shadow-slate-200/50 bg-white premium-shadow">
+      <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-white dark:bg-slate-900 premium-shadow">
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-slate-900 border-b border-slate-800">
+            <TableHeader className="bg-slate-900 dark:bg-black border-b border-slate-800">
               <TableRow className="hover:bg-transparent border-0">
                 <TableHead className="w-40 font-black uppercase text-[10px] tracking-widest py-6 pl-8 text-slate-400">Entry Timestamp</TableHead>
                 <TableHead className="font-black uppercase text-[10px] tracking-widest py-6 text-slate-400">Participant Distribution</TableHead>
@@ -227,30 +226,30 @@ export default function MatchesPage() {
             <TableBody>
               {matches && matches.length > 0 ? (
                 matches.map((match) => (
-                  <TableRow key={match.id} className="group transition-colors border-slate-50 hover:bg-slate-50/30">
+                  <TableRow key={match.id} className="group transition-colors border-slate-50 dark:border-slate-800/50 hover:bg-slate-50/30 dark:hover:bg-slate-800/30">
                     <TableCell className="pl-8">
-                      <div className="flex items-center gap-2 text-slate-500 font-bold text-xs">
+                      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-bold text-xs">
                         <Calendar className="w-3 h-3" />
                         {match.date}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-4 text-slate-800 font-bold">
-                        <span className={match.scoreA > match.scoreB ? "text-primary font-black" : "text-slate-600"}>{getTeamName(match.teamAId)}</span>
-                        <div className="w-8 h-[1px] bg-slate-200" />
-                        <span className={match.scoreB > match.scoreA ? "text-primary font-black" : "text-slate-600"}>{getTeamName(match.teamBId)}</span>
+                      <div className="flex items-center gap-4 text-slate-800 dark:text-slate-200 font-bold">
+                        <span className={match.scoreA > match.scoreB ? "text-primary font-black" : "text-slate-600 dark:text-slate-400"}>{getTeamName(match.teamAId)}</span>
+                        <div className="w-8 h-[1px] bg-slate-200 dark:bg-slate-800" />
+                        <span className={match.scoreB > match.scoreA ? "text-primary font-black" : "text-slate-600 dark:text-slate-400"}>{getTeamName(match.teamBId)}</span>
                       </div>
                     </TableCell>
                     <TableCell className="text-center">
-                      <div className="inline-flex items-center justify-center bg-slate-100 text-slate-900 px-4 py-1.5 rounded-xl font-mono text-lg font-black">
-                        {match.scoreA} <span className="mx-2 text-slate-300 font-normal">—</span> {match.scoreB}
+                      <div className="inline-flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-4 py-1.5 rounded-xl font-mono text-lg font-black">
+                        {match.scoreA} <span className="mx-2 text-slate-300 dark:text-slate-600 font-normal">—</span> {match.scoreB}
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-8">
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="rounded-xl transition-all text-slate-400 hover:text-destructive hover:bg-red-50"
+                        className="rounded-xl transition-all text-slate-400 dark:text-slate-500 hover:text-destructive hover:bg-red-50 dark:hover:bg-red-900/20"
                         onClick={() => handleDeleteMatch(match)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -262,10 +261,10 @@ export default function MatchesPage() {
                 <TableRow>
                   <TableCell colSpan={4} className="h-64 text-center">
                     <div className="flex flex-col items-center justify-center gap-4">
-                      <LayoutList className="w-10 h-10 text-slate-200" />
+                      <LayoutList className="w-10 h-10 text-slate-200 dark:text-slate-800" />
                       <div className="space-y-1">
-                        <p className="text-slate-400 font-black uppercase tracking-widest text-sm">Registry is empty</p>
-                        <p className="text-slate-300 text-xs font-medium">Encode scores to begin automated tabulation.</p>
+                        <p className="text-slate-400 dark:text-slate-500 font-black uppercase tracking-widest text-sm">Registry is empty</p>
+                        <p className="text-slate-300 dark:text-slate-600 text-xs font-medium">Encode scores to begin automated tabulation.</p>
                       </div>
                     </div>
                   </TableCell>
@@ -276,9 +275,9 @@ export default function MatchesPage() {
         </CardContent>
       </Card>
       
-      <div className="flex items-center gap-3 bg-blue-50 border border-blue-100 p-4 rounded-2xl">
-        <AlertCircle className="w-5 h-5 text-blue-500" />
-        <p className="text-xs font-bold text-blue-700">Audit Trace: All score entries are time-stamped and linked to the official encoder session.</p>
+      <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/30 p-4 rounded-2xl">
+        <AlertCircle className="w-5 h-5 text-blue-500 dark:text-blue-400" />
+        <p className="text-xs font-bold text-blue-700 dark:text-blue-300">Audit Trace: All score entries are time-stamped and linked to the official encoder session.</p>
       </div>
     </div>
   );
