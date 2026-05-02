@@ -33,7 +33,11 @@ const navItems = [
   { name: "Officials", href: "/officials", icon: UserCheck, adminOnly: true },
 ];
 
-export function DashboardSidebar() {
+interface DashboardSidebarProps {
+  onNavClick?: () => void;
+}
+
+export function DashboardSidebar({ onNavClick }: DashboardSidebarProps) {
   const pathname = usePathname();
   const auth = useAuth();
   const firestore = useFirestore();
@@ -62,9 +66,9 @@ export function DashboardSidebar() {
   const filteredNavItems = navItems.filter(item => !item.adminOnly || isAdmin);
 
   return (
-    <div className="flex flex-col w-72 border-r border-slate-800 bg-slate-950 h-screen sticky top-0 shadow-2xl z-20">
+    <div className="flex flex-col w-full lg:w-72 border-r border-slate-800 bg-slate-950 h-full lg:h-screen lg:sticky lg:top-0 shadow-2xl z-20">
       <div className="p-8">
-        <Link href="/">
+        <Link href="/" onClick={onNavClick}>
           <h1 className="text-2xl font-black text-white flex items-center gap-3 group">
             <div className="p-2.5 bg-primary rounded-xl shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform">
               <Trophy className="w-6 h-6 text-white" />
@@ -92,7 +96,7 @@ export function DashboardSidebar() {
           filteredNavItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <Link key={item.name} href={item.href}>
+              <Link key={item.name} href={item.href} onClick={onNavClick}>
                 <span className={cn(
                   "group flex items-center justify-between px-4 py-3 text-sm font-black rounded-xl cursor-pointer transition-all duration-300",
                   isActive 
@@ -111,7 +115,7 @@ export function DashboardSidebar() {
         )}
       </nav>
 
-      <div className="p-6 border-t border-slate-800 space-y-4">
+      <div className="p-6 border-t border-slate-800 space-y-4 mt-auto">
         {isUserLoading ? (
           <div className="flex items-center gap-3 p-4">
             <Skeleton className="h-10 w-10 rounded-full" />
@@ -121,8 +125,8 @@ export function DashboardSidebar() {
             </div>
           </div>
         ) : user ? (
-          <div className="p-4 bg-slate-900/60 rounded-2xl border border-white/5 flex items-center gap-3">
-            <Avatar className="h-10 w-10 border-2 border-primary/20 ring-4 ring-black">
+          <div className="p-4 bg-slate-900/60 rounded-2xl border border-white/5 flex items-center gap-3 overflow-hidden">
+            <Avatar className="h-10 w-10 border-2 border-primary/20 ring-4 ring-black shrink-0">
               <AvatarImage src={user.photoURL || ""} />
               <AvatarFallback className="bg-slate-800 text-primary font-black uppercase text-xs">
                 {user.displayName?.charAt(0) || user.email?.charAt(0) || <UserIcon className="w-4 h-4" />}
@@ -159,4 +163,3 @@ export function DashboardSidebar() {
     </div>
   );
 }
-
