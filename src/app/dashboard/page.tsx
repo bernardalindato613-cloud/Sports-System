@@ -83,34 +83,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Event Identity Banner */}
-      <div className="relative overflow-hidden rounded-[3.5rem] bg-slate-900 border border-white/5 premium-shadow">
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/10 to-transparent pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-10">
-          <div className="space-y-6 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-primary/20 rounded-full border border-primary/30">
-              <Zap className="w-4 h-4 text-primary animate-pulse" />
-              <span className="text-[11px] font-black uppercase tracking-[0.3em] text-primary">Live Event Active</span>
-            </div>
-            <h1 className="text-5xl md:text-8xl font-black text-white tracking-tighter leading-none">
-              Elite <span className="text-primary italic">Champions</span> Cup
-            </h1>
-            <p className="text-slate-400 text-xl font-medium max-w-2xl leading-relaxed">
-              Official real-time results for the Regional Sports Championship. All data is verified by the ArenaLeader Tabulation Engine.
-            </p>
-          </div>
-          <div className="flex flex-col items-center justify-center p-10 bg-black/50 rounded-[3rem] border border-white/10 backdrop-blur-3xl min-w-[240px] shadow-2xl">
-             <div className="relative mb-4">
-               <Trophy className="w-20 h-20 text-amber-500 drop-shadow-[0_0_20px_rgba(245,158,11,0.6)]" />
-               <Star className="w-8 h-8 text-primary absolute -top-3 -right-3 animate-pulse" />
-             </div>
-             <p className="text-[11px] font-black uppercase text-slate-500 tracking-[0.4em] mb-2">Current Leader</p>
-             <p className="text-2xl font-black text-white truncate max-w-[200px]">{stats.activeLeader}</p>
-          </div>
-        </div>
-      </div>
-
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 bg-slate-900/60 p-10 rounded-[3rem] border border-white/5 backdrop-blur-sm">
         <div className="flex items-center gap-8">
           <Avatar className="h-24 w-24 border-4 border-primary/20 shadow-2xl ring-4 ring-black/50">
@@ -250,50 +222,52 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        <Card className="lg:col-span-2 rounded-[3.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
-          <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-10 flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-4 text-3xl font-black text-white tracking-tighter">
-              <BarChart3 className="text-primary w-10 h-10" />
-              Performance Analytics
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-10">
-            <div className="h-[350px] w-full">
-              <ChartContainer config={{
-                points: { label: "Points", color: "hsl(var(--primary))" }
-              }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <XAxis 
-                      dataKey="name" 
-                      stroke="#475569" 
-                      fontSize={11} 
-                      fontWeight="black" 
-                      axisLine={false} 
-                      tickLine={false}
-                      tick={{ dy: 10 }}
-                    />
-                    <YAxis 
-                      stroke="#475569" 
-                      fontSize={11} 
-                      fontWeight="black" 
-                      axisLine={false} 
-                      tickLine={false}
-                    />
-                    <Tooltip content={<ChartTooltipContent hideLabel />} />
-                    <Bar 
-                      dataKey="points" 
-                      radius={[15, 15, 0, 0]}
-                    >
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "#1e293b"} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartContainer>
-            </div>
-          </CardContent>
+        <Card className="lg:col-span-2 rounded-[3.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5" asChild>
+          <div>
+            <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-10 flex flex-row items-center justify-between">
+              <CardTitle className="flex items-center gap-4 text-3xl font-black text-white tracking-tighter">
+                <BarChart3 className="text-primary w-10 h-10" />
+                Performance Analytics
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-10">
+              <div className="h-[350px] w-full">
+                <ChartContainer config={{
+                  points: { label: "Points", color: "hsl(var(--primary))" }
+                }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <XAxis 
+                        dataKey="name" 
+                        stroke="#475569" 
+                        fontSize={11} 
+                        fontWeight="black" 
+                        axisLine={false} 
+                        tickLine={false}
+                        tick={{ dy: 10 }}
+                      />
+                      <YAxis 
+                        stroke="#475569" 
+                        fontSize={11} 
+                        fontWeight="black" 
+                        axisLine={false} 
+                        tickLine={false}
+                      />
+                      <Tooltip content={<ChartTooltipContent hideLabel />} />
+                      <Bar 
+                        dataKey="points" 
+                        radius={[15, 15, 0, 0]}
+                      >
+                        {chartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "#1e293b"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
+              </div>
+            </CardContent>
+          </div>
         </Card>
 
         <Card className="rounded-[3.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
