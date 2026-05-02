@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight, ArrowLeft } from "lucide-react";
+import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight } from "lucide-react";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, Match } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
   const firestore = useFirestore();
@@ -58,24 +57,16 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col gap-4">
-        <Link href="/">
-          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Home
-          </Button>
-        </Link>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-4xl font-black tracking-tight text-slate-900">Tournament Hub</h2>
-            <p className="text-slate-500 font-medium">Analytics and real-time performance tracking.</p>
-          </div>
-          <Link href="/standings">
-            <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 transition-colors">
-              View Live Standings <ChevronRight className="w-3 h-3 ml-2" />
-            </Badge>
-          </Link>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900">Tournament Hub</h2>
+          <p className="text-slate-500 font-medium">Analytics and real-time performance tracking.</p>
         </div>
+        <Link href="/standings">
+          <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 transition-colors">
+            View Live Standings <ChevronRight className="w-3 h-3 ml-2" />
+          </Badge>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
