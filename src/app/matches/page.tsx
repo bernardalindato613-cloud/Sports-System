@@ -1,7 +1,8 @@
+
 "use client";
 
-import { useState } from "react";
-import { collection, doc, increment, serverTimestamp, writeBatch } from "firebase/firestore";
+import { useState, useEffect } from "react";
+import { collection, doc, increment, serverTimestamp, writeBatch, query, orderBy } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, Match } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,15 @@ export default function MatchesPage() {
   const firestore = useFirestore();
   const { toast } = useToast();
   
-  const teamsQuery = useMemoFirebase(() => collection(firestore, "teams"), [firestore]);
-  const matchesQuery = useMemoFirebase(() => collection(firestore, "matches"), [firestore]);
+  const teamsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "teams"), orderBy("name", "asc")),
+    [firestore]
+  );
+  
+  const matchesQuery = useMemoFirebase(() => 
+    query(collection(firestore, "matches"), orderBy("date", "desc")),
+    [firestore]
+  );
 
   const { data: teams } = useCollection<Team>(teamsQuery);
   const { data: matches } = useCollection<Match>(matchesQuery);
@@ -33,8 +41,13 @@ export default function MatchesPage() {
     teamBId: "",
     scoreA: 0,
     scoreB: 0,
-    date: format(new Date(), "yyyy-MM-dd")
+    date: ""
   });
+
+  useEffect(() => {
+    // Avoid hydration mismatch by setting default date on client mount
+    setForm(prev => ({ ...prev, date: format(new Date(), "yyyy-MM-dd") }));
+  }, []);
 
   const handleAddMatch = async () => {
     if (!form.teamAId || !form.teamBId) return;
@@ -89,7 +102,7 @@ export default function MatchesPage() {
 
     batch.commit().then(() => {
       setIsDialogOpen(false);
-      setForm({ teamAId: "", teamBId: "", scoreA: 0, scoreB: 0, date: format(new Date(), "yyyy-MM-dd") });
+      setForm(prev => ({ ...prev, teamAId: "", teamBId: "", scoreA: 0, scoreB: 0 }));
       toast({ title: "Score Encoded", description: "Automated calculation complete." });
     }).catch(err => {
       errorEmitter.emit('permission-error', new FirestorePermissionError({
@@ -189,7 +202,7 @@ export default function MatchesPage() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Final Score</label>
-                    <Input type="number" value={form.scoreA} onChange={(e) => setForm({...form, scoreA: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white text-center text-lg font-bold" />
+                    <Input type="number" value={form.scoreA} onChange={(e) => setForm({...form, scoreA: parseInt(e.target.value) || 0})} className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white text-center text-lg font-bold" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -204,7 +217,7 @@ export default function MatchesPage() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Final Score</label>
-                    <Input type="number" value={form.scoreB} onChange={(e) => setForm({...form, scoreB: parseInt(e.target.value)})} className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white text-center text-lg font-bold" />
+                    <Input type="number" value={form.scoreB} onChange={(e) => setForm({...form, scoreB: parseInt(e.target.value) || 0})} className="h-12 rounded-xl border-slate-800 bg-slate-950 text-white text-center text-lg font-bold" />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -226,7 +239,7 @@ export default function MatchesPage() {
           <Table>
             <TableHeader className="bg-slate-950/50 border-b border-slate-800">
               <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-40 font-black uppercase text-[10px] tracking-[0.2em] py-6 pl-8 text-slate-500">Entry Timestamp</TableHead>
+                <TableHead className="w-40 font-black uppercase text-[10px] tracking-[0.2em] py-6 pl-8 text-slate-500">Competition Date</TableHead>
                 <TableHead className="font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Participant Distribution</TableHead>
                 <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] py-6 text-slate-500">Verified Result</TableHead>
                 <TableHead className="text-right font-black uppercase text-[10px] tracking-[0.2em] py-6 pr-8 text-slate-500">Encoding Actions</TableHead>

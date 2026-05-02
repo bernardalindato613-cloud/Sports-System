@@ -18,7 +18,8 @@ export interface Match {
   teamBId: string;
   scoreA: number;
   scoreB: number;
-  date: any;
+  date: string;
+  createdAt: any;
 }
 
 export interface StandingEntry extends Team {

@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { Team, StandingEntry } from "@/lib/types";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +13,7 @@ import Link from "next/link";
 
 export default function StandingsPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
   
   const teamsQuery = useMemoFirebase(() => 
     query(collection(firestore, "teams"), orderBy("points", "desc")),
@@ -34,14 +36,17 @@ export default function StandingsPage() {
     window.print();
   };
 
+  const backHref = user ? "/dashboard" : "/";
+  const backLabel = user ? "Back to Dashboard" : "Back to Home";
+
   return (
     <div className="space-y-8 animate-in fade-in duration-700 max-w-7xl mx-auto p-4 md:p-8">
       {/* Navigation Header - Hidden in Print */}
       <div className="flex flex-col gap-4 no-print">
-        <Link href="/">
+        <Link href={backHref}>
           <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900 dark:hover:text-white font-bold">
             <ArrowLeft className="w-4 h-4" />
-            Back to Home
+            {backLabel}
           </Button>
         </Link>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">

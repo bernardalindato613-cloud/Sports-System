@@ -9,6 +9,7 @@ import { Team, Match } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
   const firestore = useFirestore();
@@ -76,16 +77,16 @@ export default function DashboardPage() {
               : "Live tournament metrics and verified standings overview."}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-4">
           {!isAdmin && (
             <Badge variant="outline" className="px-4 py-2 rounded-full border-slate-800 text-slate-500 gap-2">
               <ShieldAlert className="w-3 h-3" /> Viewer Access
             </Badge>
           )}
           <Link href="/standings">
-            <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
-              Full Rankings <ChevronRight className="w-3 h-3 ml-2" />
-            </Badge>
+            <Button variant="secondary" className="rounded-full px-6 font-bold">
+              Full Rankings <ChevronRight className="w-4 h-4 ml-2" />
+            </Button>
           </Link>
         </div>
       </div>
@@ -193,7 +194,7 @@ export default function DashboardPage() {
                   </div>
                 ))
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 text-slate-300 dark:text-slate-600">
+                <div className="flex flex-col items-center justify-center py-20 text-slate-300 dark:text-slate-800">
                   <Swords className="w-12 h-12 mb-4 opacity-10" />
                   <p className="font-medium text-sm">Awaiting first encoding...</p>
                 </div>
