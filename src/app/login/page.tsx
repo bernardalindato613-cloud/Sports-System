@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, ArrowLeft, Loader2, AlertCircle, UserCircle } from "lucide-react";
+import { Trophy, ArrowLeft, Loader2, AlertCircle, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
@@ -52,7 +52,6 @@ export default function LoginPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, registerData.email, registerData.password);
       const user = userCredential.user;
 
-      // Update Profile display name
       await updateProfile(user, { displayName: registerData.name });
 
       toast({ 
@@ -69,7 +68,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-6 relative overflow-hidden">
-      {/* Decorative Blobs */}
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/5 rounded-full blur-[120px]" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/5 rounded-full blur-[120px]" />
 
@@ -113,7 +111,7 @@ export default function LoginPage() {
                       required
                       value={loginData.email}
                       onChange={(e) => setLoginData({...loginData, email: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
+                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary" 
                     />
                   </div>
                   <div className="space-y-2">
@@ -124,7 +122,7 @@ export default function LoginPage() {
                       required
                       value={loginData.password}
                       onChange={(e) => setLoginData({...loginData, password: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
+                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary" 
                     />
                   </div>
                   <Button type="submit" className="w-full h-14 font-black rounded-2xl text-md bg-primary hover:bg-primary/90 transition-all shadow-lg shadow-primary/20" disabled={isLoading}>
@@ -142,7 +140,7 @@ export default function LoginPage() {
                       required
                       value={registerData.name}
                       onChange={(e) => setRegisterData({...registerData, name: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
+                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary" 
                     />
                   </div>
                   <div className="space-y-2">
@@ -153,7 +151,7 @@ export default function LoginPage() {
                       required
                       value={registerData.email}
                       onChange={(e) => setRegisterData({...registerData, email: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
+                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary" 
                     />
                   </div>
                   <div className="space-y-2">
@@ -164,7 +162,7 @@ export default function LoginPage() {
                       required
                       value={registerData.password}
                       onChange={(e) => setRegisterData({...registerData, password: e.target.value})}
-                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary focus:border-primary" 
+                      className="h-14 rounded-2xl bg-slate-950 border-slate-800 text-white focus:ring-primary" 
                     />
                   </div>
                   <Button type="submit" className="w-full h-14 font-black rounded-2xl text-md bg-primary hover:bg-primary/90 transition-all shadow-lg shadow-primary/20" disabled={isLoading}>
@@ -176,15 +174,17 @@ export default function LoginPage() {
           </Tabs>
         </Card>
 
-        <div className="text-center">
-          <Link href="/admin-setup" className="inline-flex items-center gap-2 text-slate-500 hover:text-primary transition-colors text-xs font-bold">
-            <UserCircle className="w-4 h-4" />
+        <div className="bg-slate-900/40 p-6 rounded-[2rem] border border-white/5 text-center space-y-3">
+          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Administrative Access</p>
+          <Link href="/admin-setup" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-all text-xs font-black uppercase tracking-tight">
+            <UserCheck className="w-4 h-4" />
             Initialize as Administrative Official
           </Link>
+          <p className="text-[9px] text-slate-600 font-medium px-4">Official accounts have full authorization to encode scores and manage tournament data.</p>
         </div>
 
-        <p className="text-center text-[10px] text-slate-500 font-black uppercase tracking-[0.3em]">
-          Secure End-to-End Tabulation Registry
+        <p className="text-center text-[10px] text-slate-600 font-black uppercase tracking-[0.3em]">
+          Certified Tabulation Portal
         </p>
       </div>
     </div>
