@@ -9,13 +9,14 @@ import {
   Swords, 
   LogOut,
   ChevronRight,
-  ShieldAlert
+  User as UserIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/firebase";
+import { useAuth, useUser } from "@/firebase";
 import { signOut } from "firebase/auth";
 import { useToast } from "@/hooks/use-toast";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -27,6 +28,7 @@ const navItems = [
 export function DashboardSidebar() {
   const pathname = usePathname();
   const auth = useAuth();
+  const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -77,6 +79,21 @@ export function DashboardSidebar() {
       </nav>
 
       <div className="p-6 border-t border-slate-800 space-y-4">
+        {user && (
+          <div className="p-4 bg-slate-900/50 rounded-2xl border border-slate-800/50 flex items-center gap-3">
+            <Avatar className="h-10 w-10 border-2 border-primary/20">
+              <AvatarImage src={user.photoURL || ""} />
+              <AvatarFallback className="bg-slate-800 text-slate-400 font-bold">
+                {user.displayName?.charAt(0) || user.email?.charAt(0) || <UserIcon className="w-4 h-4" />}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-black text-white truncate">{user.displayName || "Official Admin"}</p>
+              <p className="text-[10px] font-bold text-slate-500 truncate uppercase tracking-tight">{user.email}</p>
+            </div>
+          </div>
+        )}
+        
         <div className="p-4 bg-slate-900/50 rounded-2xl border border-slate-800/50">
           <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">System Status</p>
           <div className="flex items-center gap-2 mt-2">
