@@ -1,46 +1,72 @@
-
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Trophy, ArrowRight } from "lucide-react";
+import { Trophy, ArrowRight, Activity, ShieldCheck, Globe } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F6F7F9] flex flex-col items-center justify-center p-4">
-      <div className="max-w-md w-full text-center space-y-8 animate-in fade-in zoom-in duration-500">
-        <div className="flex justify-center">
-          <div className="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center shadow-xl rotate-3">
-            <Trophy className="w-10 h-10 text-white" />
-          </div>
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      {/* Decorative Blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/10 rounded-full blur-[120px]" />
+
+      <div className="max-w-4xl w-full text-center space-y-12 relative z-10 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+        <div className="inline-flex items-center gap-2 bg-white/80 border border-slate-200 px-4 py-2 rounded-full text-xs font-semibold text-slate-600 premium-shadow">
+          <Activity className="w-3 h-3 text-primary animate-pulse" />
+          Real-time Tournament Tracking
         </div>
-        
-        <div className="space-y-2">
-          <h1 className="text-5xl font-black tracking-tighter text-slate-900">
+
+        <div className="space-y-6">
+          <div className="flex justify-center">
+            <div className="w-24 h-24 bg-gradient-to-br from-primary to-blue-600 rounded-[2rem] flex items-center justify-center shadow-2xl rotate-6 transition-transform hover:rotate-0 duration-500">
+              <Trophy className="w-12 h-12 text-white" />
+            </div>
+          </div>
+          
+          <h1 className="text-6xl md:text-7xl font-black tracking-tight text-slate-900">
             Arena<span className="text-primary">Leader</span>
           </h1>
-          <p className="text-slate-500 text-lg">
-            Professional Sports Tabulation & Standings System
+          <p className="text-slate-500 text-xl max-w-2xl mx-auto leading-relaxed">
+            The ultimate professional dashboard for sports tournament tabulation. 
+            Sync results, manage standings, and showcase leaders in real-time.
           </p>
         </div>
 
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
-          <Link href="/dashboard" className="block">
-            <Button className="w-full h-14 text-lg font-bold gap-2 group">
-              Open Dashboard
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Link href="/dashboard">
+            <Button size="lg" className="h-16 px-10 text-lg font-bold gap-3 rounded-2xl premium-shadow group">
+              Get Started
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </Button>
           </Link>
-          <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Real-time Firestore Sync Active
+          <Link href="/standings">
+            <Button variant="outline" size="lg" className="h-16 px-10 text-lg font-bold rounded-2xl bg-white border-slate-200">
+              View Live Rankings
+            </Button>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-12 border-t border-slate-200/50">
+          <div className="space-y-2">
+            <div className="flex justify-center text-primary"><ShieldCheck className="w-6 h-6" /></div>
+            <h3 className="font-bold">Enterprise Secure</h3>
+            <p className="text-sm text-slate-400">Powered by Firebase Auth & Security Rules.</p>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-center text-primary"><Activity className="w-6 h-6" /></div>
+            <h3 className="font-bold">Live Updates</h3>
+            <p className="text-sm text-slate-400">Sub-second synchronization across all devices.</p>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-center text-primary"><Globe className="w-6 h-6" /></div>
+            <h3 className="font-bold">Global Access</h3>
+            <p className="text-sm text-slate-400">Access tournament data from anywhere, anytime.</p>
           </div>
         </div>
 
-        <p className="text-xs text-slate-400 font-medium uppercase tracking-widest">
-          Secured by Firebase Authentication
+        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em]">
+          Designed for Excellence
         </p>
       </div>
     </div>

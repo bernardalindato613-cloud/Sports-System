@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -8,7 +7,8 @@ import {
   Users, 
   Trophy, 
   Swords, 
-  LogOut
+  LogOut,
+  ChevronRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ export function DashboardSidebar() {
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      toast({ title: "Logged Out", description: "You have been safely signed out." });
+      toast({ title: "Session Ended", description: "Successfully signed out of the arena." });
       router.push("/");
     } catch (error) {
       toast({ title: "Logout Failed", variant: "destructive" });
@@ -40,41 +40,56 @@ export function DashboardSidebar() {
   };
 
   return (
-    <div className="flex flex-col w-64 border-r bg-card h-screen sticky top-0">
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-primary flex items-center gap-2">
-          <Trophy className="text-secondary" />
-          ArenaLeader
-        </h1>
+    <div className="flex flex-col w-72 border-r bg-white h-screen sticky top-0 shadow-2xl z-20">
+      <div className="p-8">
+        <Link href="/">
+          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-3">
+            <div className="p-2 bg-primary rounded-xl shadow-lg shadow-primary/30">
+              <Trophy className="w-6 h-6 text-white" />
+            </div>
+            <span>Arena<span className="text-primary">Leader</span></span>
+          </h1>
+        </Link>
       </div>
       
-      <nav className="flex-1 px-4 space-y-1">
+      <nav className="flex-1 px-6 space-y-2 mt-4">
+        <p className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] mb-4 px-3">Tournament Mgmt</p>
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link key={item.name} href={item.href}>
               <span className={cn(
-                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md cursor-pointer transition-colors",
+                "group flex items-center justify-between px-4 py-3.5 text-sm font-bold rounded-2xl cursor-pointer transition-all duration-300",
                 isActive 
-                  ? "bg-primary text-primary-foreground" 
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  ? "bg-primary text-white shadow-xl shadow-primary/20" 
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
               )}>
-                <item.icon className="w-5 h-5" />
-                {item.name}
+                <div className="flex items-center gap-3">
+                  <item.icon className={cn("w-5 h-5 transition-transform group-hover:scale-110", isActive ? "text-white" : "text-slate-400")} />
+                  {item.name}
+                </div>
+                {isActive && <ChevronRight className="w-4 h-4 text-white/50" />}
               </span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t space-y-2">
+      <div className="p-6 border-t border-slate-50 space-y-4">
+        <div className="p-4 bg-slate-50 rounded-2xl">
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Admin Control</p>
+          <div className="flex items-center gap-2 mt-2">
+            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <span className="text-xs font-bold text-slate-600">Sync Active</span>
+          </div>
+        </div>
         <Button 
           variant="ghost" 
-          className="w-full justify-start text-muted-foreground hover:text-destructive transition-all"
+          className="w-full justify-start text-slate-500 hover:text-destructive hover:bg-destructive/5 rounded-2xl h-12 font-bold transition-all"
           onClick={handleLogout}
         >
           <LogOut className="w-5 h-5 mr-3" />
-          Logout
+          Logout Arena
         </Button>
       </div>
     </div>
