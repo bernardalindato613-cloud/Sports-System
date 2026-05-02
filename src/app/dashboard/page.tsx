@@ -1,9 +1,10 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight, Calculator, FileCheck } from "lucide-react";
-import { collection, query, orderBy, limit } from "firebase/firestore";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { Trophy, Users, Swords, TrendingUp, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert } from "lucide-react";
+import { collection, query, orderBy, limit, doc } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { Team, Match } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
@@ -11,6 +12,14 @@ import { Badge } from "@/components/ui/badge";
 
 export default function DashboardPage() {
   const firestore = useFirestore();
+  const { user } = useUser();
+
+  const adminDocRef = useMemoFirebase(() => 
+    user ? doc(firestore, "roles_admin", user.uid) : null,
+    [firestore, user]
+  );
+  const { data: adminData } = useDoc(adminDocRef);
+  const isAdmin = !!adminData;
 
   const teamsQuery = useMemoFirebase(() => 
     query(collection(firestore, "teams"), orderBy("points", "desc"), limit(4)),
@@ -58,13 +67,24 @@ export default function DashboardPage() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">Tabulation Center</h2>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">Real-time computation and official standing verification.</p>
+          <h2 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+            {isAdmin ? "Tabulation Center" : "Viewer Portal"}
+          </h2>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">
+            {isAdmin 
+              ? "Real-time computation and official standing verification."
+              : "Live tournament metrics and verified standings overview."}
+          </p>
         </div>
         <div className="flex gap-2">
+          {!isAdmin && (
+            <Badge variant="outline" className="px-4 py-2 rounded-full border-slate-800 text-slate-500 gap-2">
+              <ShieldAlert className="w-3 h-3" /> Viewer Access
+            </Badge>
+          )}
           <Link href="/standings">
             <Badge variant="secondary" className="px-4 py-2 rounded-full cursor-pointer hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
-              Live Rankings <ChevronRight className="w-3 h-3 ml-2" />
+              Full Rankings <ChevronRight className="w-3 h-3 ml-2" />
             </Badge>
           </Link>
         </div>
@@ -110,7 +130,7 @@ export default function DashboardPage() {
           <CardHeader className="border-b border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black dark:text-white">
               <Calculator className="text-primary w-6 h-6" />
-              Real-time Tabulation
+              Real-time Standings
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
@@ -150,7 +170,7 @@ export default function DashboardPage() {
           <CardHeader className="border-b border-slate-50 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
             <CardTitle className="flex items-center gap-2 text-xl font-black dark:text-white">
               <Clock className="text-indigo-600 dark:text-indigo-400 w-6 h-6" />
-              Latest Verifications
+              Latest Results
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">

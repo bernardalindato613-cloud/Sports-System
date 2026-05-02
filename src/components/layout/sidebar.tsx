@@ -24,11 +24,11 @@ import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Teams", href: "/teams", icon: Users },
-  { name: "Matches", href: "/matches", icon: Swords },
-  { name: "Standings", href: "/standings", icon: Trophy },
-  { name: "Officials", href: "/officials", icon: UserCheck },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, adminOnly: false },
+  { name: "Teams", href: "/teams", icon: Users, adminOnly: true },
+  { name: "Matches", href: "/matches", icon: Swords, adminOnly: true },
+  { name: "Standings", href: "/standings", icon: Trophy, adminOnly: false },
+  { name: "Officials", href: "/officials", icon: UserCheck, adminOnly: true },
 ];
 
 export function DashboardSidebar() {
@@ -45,6 +45,7 @@ export function DashboardSidebar() {
   );
   
   const { data: adminData } = useDoc(adminDocRef);
+  const isAdmin = !!adminData;
 
   const handleLogout = async () => {
     try {
@@ -55,6 +56,8 @@ export function DashboardSidebar() {
       toast({ title: "Logout Failed", variant: "destructive" });
     }
   };
+
+  const filteredNavItems = navItems.filter(item => !item.adminOnly || isAdmin);
 
   return (
     <div className="flex flex-col w-72 border-r border-slate-800 bg-slate-950 h-screen sticky top-0 shadow-2xl z-20">
@@ -70,8 +73,10 @@ export function DashboardSidebar() {
       </div>
       
       <nav className="flex-1 px-6 space-y-1.5 mt-4">
-        <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.2em] mb-4 px-3">Tournament Center</p>
-        {navItems.map((item) => {
+        <p className="text-[10px] font-black uppercase text-slate-600 tracking-[0.2em] mb-4 px-3">
+          {isAdmin ? "Admin Console" : "Viewer Portal"}
+        </p>
+        {filteredNavItems.map((item) => {
           const isActive = pathname === item.href;
           return (
             <Link key={item.name} href={item.href}>
@@ -102,9 +107,9 @@ export function DashboardSidebar() {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black text-white truncate">{user.displayName || "Authorized User"}</p>
+              <p className="text-xs font-black text-white truncate">{user.displayName || "User"}</p>
               <div className="flex items-center gap-1.5 mt-0.5">
-                {adminData ? (
+                {isAdmin ? (
                   <div className="flex items-center gap-1">
                     <ShieldCheck className="w-2.5 h-2.5 text-primary" />
                     <span className="text-[9px] font-black text-primary uppercase tracking-tighter">Verified Official</span>

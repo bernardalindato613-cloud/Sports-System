@@ -17,6 +17,8 @@ import { Trophy, ArrowLeft, Loader2, AlertCircle, ShieldCheck } from "lucide-rea
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
+const AUTHORIZED_ADMIN_EMAIL = "admin@Sports.com";
+
 export default function AdminSetupPage() {
   const auth = useAuth();
   const db = useFirestore();
@@ -30,13 +32,18 @@ export default function AdminSetupPage() {
     name: "", 
     email: "", 
     password: "",
-    accessKey: "" // A simple "secret" key field for dev purposes
   });
 
   const handleAdminRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+
+    if (formData.email.toLowerCase() !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+      setError(`Access Denied: Only ${AUTHORIZED_ADMIN_EMAIL} is authorized for official setup.`);
+      setIsLoading(false);
+      return;
+    }
 
     try {
       // 1. Create Auth User
@@ -47,7 +54,6 @@ export default function AdminSetupPage() {
       await updateProfile(user, { displayName: formData.name });
 
       // 3. Initialize Admin Role in Firestore
-      // This document is required by security rules to grant write access to matches/teams.
       await setDoc(doc(db, "roles_admin", user.uid), {
         uid: user.uid,
         email: user.email,
@@ -84,7 +90,7 @@ export default function AdminSetupPage() {
             </div>
           </div>
           <h1 className="text-4xl font-black text-white tracking-tight">Official<span className="text-primary">Setup</span></h1>
-          <p className="text-slate-400 font-medium tracking-wide">Administrative Credential Provisioning</p>
+          <p className="text-slate-400 font-medium tracking-wide">Restricted Admin Provisioning</p>
         </div>
 
         {error && (
@@ -98,9 +104,9 @@ export default function AdminSetupPage() {
           <CardContent className="p-8">
             <form onSubmit={handleAdminRegister} className="space-y-6">
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Full Name</Label>
+                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Name</Label>
                 <Input 
-                  placeholder="e.g. Commissioner Smith"
+                  placeholder="e.g. Administrator"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -108,10 +114,10 @@ export default function AdminSetupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Official Email</Label>
+                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Authorized Email</Label>
                 <Input 
                   type="email" 
-                  placeholder="admin@arena.com"
+                  placeholder="admin@Sports.com"
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
@@ -119,10 +125,10 @@ export default function AdminSetupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Secure Password</Label>
+                <Label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Password</Label>
                 <Input 
                   type="password" 
-                  placeholder="Minimum 6 characters"
+                  placeholder="Enter secure password"
                   required
                   value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
@@ -133,12 +139,12 @@ export default function AdminSetupPage() {
               <div className="flex items-center gap-3 p-4 bg-primary/10 rounded-2xl border border-primary/20">
                 <ShieldCheck className="w-5 h-5 text-primary" />
                 <p className="text-[10px] font-bold text-primary-foreground leading-tight uppercase tracking-tighter">
-                  Authorized sessions will have full write access to tournament tabulation data.
+                  Authorized accounts have full write access to all tabulation data.
                 </p>
               </div>
 
               <Button type="submit" className="w-full h-14 font-black rounded-2xl text-md bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20" disabled={isLoading}>
-                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Provision Admin Account"}
+                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Provision Official Account"}
               </Button>
             </form>
           </CardContent>
