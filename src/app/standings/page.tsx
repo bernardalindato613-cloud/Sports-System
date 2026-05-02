@@ -6,7 +6,9 @@ import { collection, query, orderBy } from "firebase/firestore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Medal, Star, ChevronUp, ChevronDown } from "lucide-react";
+import { Trophy, Medal, Star, ChevronUp, ChevronDown, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function StandingsPage() {
   const firestore = useFirestore();
@@ -30,18 +32,26 @@ export default function StandingsPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h2 className="text-4xl font-black tracking-tight text-slate-900">Leaderboard</h2>
-          <p className="text-slate-500 font-medium mt-1">Real-time tournament tabulation and rank distribution.</p>
-        </div>
-        <div className="flex gap-2">
-          <Badge variant="outline" className="px-4 py-1.5 rounded-full bg-white font-bold text-slate-600 border-slate-200">
-            Live Updates
-          </Badge>
-          <Badge className="px-4 py-1.5 rounded-full bg-primary font-bold">
-            Season 2024
-          </Badge>
+      <div className="flex flex-col gap-4">
+        <Link href="/dashboard">
+          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Dashboard
+          </Button>
+        </Link>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h2 className="text-4xl font-black tracking-tight text-slate-900">Leaderboard</h2>
+            <p className="text-slate-500 font-medium mt-1">Real-time tournament tabulation and rank distribution.</p>
+          </div>
+          <div className="flex gap-2">
+            <Badge variant="outline" className="px-4 py-1.5 rounded-full bg-white font-bold text-slate-600 border-slate-200">
+              Live Updates
+            </Badge>
+            <Badge className="px-4 py-1.5 rounded-full bg-primary font-bold">
+              Season 2024
+            </Badge>
+          </div>
         </div>
       </div>
 
