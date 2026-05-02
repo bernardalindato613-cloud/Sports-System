@@ -5,20 +5,6 @@
  * This ruleset implements a centralized administrative control model. While tournament data (Teams and Matches) 
  * is publicly accessible for viewing to support transparency and engagement, all modifications are restricted 
  * to verified administrators. 
- *
- * DATA STRUCTURE:
- * - /teams/{teamId}: Publicly readable documents containing team profiles and aggregated statistics.
- * - /matches/{matchId}: Publicly readable documents recording the results of individual games.
- * - /roles_admin/{userId}: A restricted collection where the presence of a document grants administrative 
- *   privileges to the corresponding Firebase Auth UID.
- *
- * KEY SECURITY DECISIONS:
- * - Public Visibility: Tournament standings and match histories are global and do not require authentication for reading.
- * - Admin Authorization: Instead of denormalizing roles into every match or team document, a centralized 
- *   'roles_admin' collection is used. This simplifies data management for global tournament organizers.
- * - Relational Integrity: On document creation, the rules enforce that the document's internal 'id' field 
- *   matches the Firestore Document ID to ensure consistency for client-side lookups.
- * - Write Protection: All write operations (create, update, delete) require administrative verification.
  */
 
 rules_version = '2';
@@ -34,26 +20,18 @@ service cloud.firestore {
 
     /** 
      * Verifies if the authenticated user has administrative privileges.
-     * This relies on a lookup in the 'roles_admin' collection.
+     * Checks for the existence of a document in the 'roles_admin' collection matching the user's UID.
      */
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    /** Combines admin check with a verification that the resource exists for updates/deletes. */
     function isExistingAdmin() {
       return isAdmin() && resource != null;
     }
 
     // --- Collection Rules ---
 
-    /**
-     * @description Rules for the 'teams' collection. Allows public viewing of standings while restricting updates to admins.
-     * @path /teams/{teamId}
-     * @allow Public read access (get, list). Admin create if internal ID matches document ID.
-     * @deny Create if not an admin. Update if document ID is changed.
-     * @principle Public read with owner-only (admin) writes; validates relational integrity of the 'id' field.
-     */
     match /teams/{teamId} {
       allow get, list: if true;
       allow create: if isAdmin() && request.resource.data.id == teamId;
@@ -61,13 +39,6 @@ service cloud.firestore {
       allow delete: if isExistingAdmin();
     }
 
-    /**
-     * @description Rules for the 'matches' collection. Publicly visible results, admin-only entry and modifications.
-     * @path /matches/{matchId}
-     * @allow Public read access (get, list). Admin create if internal ID matches document ID.
-     * @deny Write operations from non-admin users.
-     * @principle Public read with owner-only (admin) writes; enforces immutability of record IDs.
-     */
     match /matches/{matchId} {
       allow get, list: if true;
       allow create: if isAdmin() && request.resource.data.id == matchId;
@@ -76,18 +47,14 @@ service cloud.firestore {
     }
 
     /**
-     * @description Rules for the 'roles_admin' metadata collection. Used to identify privileged users.
-     * @path /roles_admin/{userId}
-     * @allow Users can 'get' their own admin status document to confirm their permissions.
-     * @deny Public listing of all admins; unauthorized modification of admin roles.
-     * @principle Restricted access control; admin documents are typically managed via backend scripts or root consoles.
+     * @description Rules for the 'roles_admin' metadata collection.
+     * For development/prototyping, we allow users to create their own admin document 
+     * during registration to facilitate testing the tabulation features.
      */
     match /roles_admin/{userId} {
       allow get: if isSignedIn() && request.auth.uid == userId;
-      allow list: if false;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow list, update, delete: if false;
     }
   }
 }

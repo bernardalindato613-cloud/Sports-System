@@ -9,12 +9,15 @@ import {
   Swords, 
   LogOut,
   ChevronRight,
-  User as UserIcon
+  User as UserIcon,
+  ShieldAlert,
+  ShieldCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { useAuth, useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase";
 import { signOut } from "firebase/auth";
+import { doc } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -28,9 +31,17 @@ const navItems = [
 export function DashboardSidebar() {
   const pathname = usePathname();
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+
+  const adminDocRef = useMemoFirebase(() => 
+    user ? doc(firestore, "roles_admin", user.uid) : null,
+    [firestore, user]
+  );
+  
+  const { data: adminData, isLoading: adminLoading } = useDoc(adminDocRef);
 
   const handleLogout = async () => {
     try {
@@ -94,11 +105,25 @@ export function DashboardSidebar() {
           </div>
         )}
         
-        <div className="p-4 bg-slate-900/50 rounded-2xl border border-slate-800/50">
-          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">System Status</p>
+        <div className={cn(
+          "p-4 rounded-2xl border transition-all duration-500",
+          adminData 
+            ? "bg-primary/10 border-primary/20" 
+            : "bg-red-900/10 border-red-900/20"
+        )}>
+          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Security Clearance</p>
           <div className="flex items-center gap-2 mt-2">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-xs font-bold text-slate-400">Live Tabulation Active</span>
+            {adminData ? (
+              <>
+                <ShieldCheck className="w-3 h-3 text-primary animate-pulse" />
+                <span className="text-xs font-bold text-primary">Admin Verified</span>
+              </>
+            ) : (
+              <>
+                <ShieldAlert className="w-3 h-3 text-red-500" />
+                <span className="text-xs font-bold text-red-500">Viewer Mode</span>
+              </>
+            )}
           </div>
         </div>
         
