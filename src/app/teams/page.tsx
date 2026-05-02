@@ -24,9 +24,10 @@ import {
   DialogTrigger,
   DialogFooter
 } from "@/components/ui/dialog";
-import { Plus, Trash2, Edit2, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Edit2, ArrowLeft, Users, Shield, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 export default function TeamsPage() {
   const firestore = useFirestore();
@@ -84,67 +85,89 @@ export default function TeamsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col gap-4">
         <Link href="/dashboard">
-          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900">
+          <Button variant="ghost" size="sm" className="w-fit gap-2 -ml-2 text-slate-500 hover:text-slate-900 font-bold transition-colors">
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
           </Button>
         </Link>
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">Teams</h2>
-            <p className="text-muted-foreground">Manage participating sports organizations.</p>
+            <h2 className="text-4xl font-black tracking-tight text-slate-900">Teams</h2>
+            <p className="text-slate-500 font-medium mt-1">Manage participating sports organizations and rosters.</p>
           </div>
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button className="gap-2">
-                <Plus className="w-4 h-4" />
+              <Button className="h-12 px-8 text-md font-bold gap-3 rounded-2xl premium-shadow bg-primary hover:bg-primary/90 transition-all">
+                <Plus className="w-5 h-5" />
                 New Team
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow">
               <DialogHeader>
-                <DialogTitle>Add New Team</DialogTitle>
+                <DialogTitle className="text-2xl font-black">Add New Team</DialogTitle>
               </DialogHeader>
-              <div className="py-4 space-y-4">
+              <div className="py-6 space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Official Name</label>
+                  <label className="text-xs font-black uppercase text-slate-400 tracking-widest">Official Organization Name</label>
                   <Input 
                     placeholder="e.g. Phoenix Suns" 
                     value={newTeamName} 
-                    onChange={(e) => setNewTeamName(e.target.value)} 
+                    onChange={(e) => setNewTeamName(e.target.value)}
+                    className="h-12 rounded-xl border-slate-200 focus:ring-primary/20"
                   />
                 </div>
               </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-                <Button onClick={handleAddTeam}>Create Team</Button>
+              <DialogFooter className="gap-2">
+                <Button variant="ghost" className="font-bold text-slate-500" onClick={() => setIsAddOpen(false)}>Cancel</Button>
+                <Button className="font-black px-8 rounded-xl" onClick={handleAddTeam}>Create Team</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
       </div>
 
-      <Card>
+      <Card className="rounded-[2rem] overflow-hidden border-none shadow-2xl shadow-slate-200/50 bg-white premium-shadow">
         <CardContent className="p-0">
           <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Team Name</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+            <TableHeader className="bg-slate-50/80 border-b border-slate-100">
+              <TableRow className="hover:bg-transparent border-0">
+                <TableHead className="w-16 text-center font-black uppercase text-[10px] tracking-widest py-6">ID</TableHead>
+                <TableHead className="font-black uppercase text-[10px] tracking-widest py-6">Team Identity</TableHead>
+                <TableHead className="text-center font-black uppercase text-[10px] tracking-widest py-6">Status</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest py-6 pr-8">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {teams && teams.length > 0 ? (
-                teams.map((team) => (
-                  <TableRow key={team.id}>
-                    <TableCell className="font-semibold">{team.name}</TableCell>
-                    <TableCell className="text-right space-x-2">
+                teams.map((team, index) => (
+                  <TableRow key={team.id} className="group transition-colors border-slate-50 hover:bg-slate-50/50">
+                    <TableCell className="text-center">
+                      <div className="w-8 h-8 mx-auto flex items-center justify-center rounded-lg bg-slate-100 text-slate-400 font-bold text-xs">
+                        {index + 1}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center border border-white/50 shadow-sm">
+                          <Shield className="w-5 h-5 text-slate-400" />
+                        </div>
+                        <div>
+                          <p className="font-black text-slate-800 text-lg group-hover:text-primary transition-colors">{team.name}</p>
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Registered Member</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant="secondary" className="bg-green-50 text-green-600 border-none font-black text-[10px] uppercase px-3">Active</Badge>
+                    </TableCell>
+                    <TableCell className="text-right pr-8 space-x-1">
                       <Button 
                         variant="ghost" 
                         size="icon" 
+                        className="rounded-xl hover:bg-white hover:shadow-md transition-all text-slate-400 hover:text-primary"
                         onClick={() => {
                           setEditingTeam(team);
                           setIsEditOpen(true);
@@ -155,7 +178,7 @@ export default function TeamsPage() {
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="text-destructive hover:bg-destructive/10"
+                        className="rounded-xl hover:bg-red-50 hover:shadow-md transition-all text-slate-400 hover:text-destructive"
                         onClick={() => handleDeleteTeam(team.id, team.name)}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -165,8 +188,19 @@ export default function TeamsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={2} className="h-24 text-center text-muted-foreground">
-                    {isLoading ? "Loading teams..." : "No teams registered yet."}
+                  <TableCell colSpan={4} className="h-64 text-center">
+                    <div className="flex flex-col items-center justify-center gap-4">
+                      <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center">
+                        <Users className="w-10 h-10 text-slate-200" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-slate-400 font-black uppercase tracking-widest text-sm">Roster is empty</p>
+                        <p className="text-slate-300 text-xs font-medium">Create your first team to start the tournament.</p>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={() => setIsAddOpen(true)} className="rounded-xl font-bold mt-2 border-slate-100 hover:bg-slate-50">
+                        <Plus className="w-4 h-4 mr-2" /> Quick Add
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               )}
@@ -176,22 +210,23 @@ export default function TeamsPage() {
       </Card>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent>
+        <DialogContent className="rounded-[2rem] p-8 border-none premium-shadow">
           <DialogHeader>
-            <DialogTitle>Edit Team Name</DialogTitle>
+            <DialogTitle className="text-2xl font-black">Edit Team Details</DialogTitle>
           </DialogHeader>
-          <div className="py-4 space-y-4">
+          <div className="py-6 space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Team Name</label>
+              <label className="text-xs font-black uppercase text-slate-400 tracking-widest">Update Team Name</label>
               <Input 
                 value={editingTeam?.name || ""} 
-                onChange={(e) => editingTeam && setEditingTeam({...editingTeam, name: e.target.value})} 
+                onChange={(e) => editingTeam && setEditingTeam({...editingTeam, name: e.target.value})}
+                className="h-12 rounded-xl border-slate-200 focus:ring-primary/20"
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditOpen(false)}>Cancel</Button>
-            <Button onClick={handleEditTeam}>Save Changes</Button>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" className="font-bold text-slate-500" onClick={() => setIsEditOpen(false)}>Cancel</Button>
+            <Button className="font-black px-8 rounded-xl" onClick={handleEditTeam}>Save Changes</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
