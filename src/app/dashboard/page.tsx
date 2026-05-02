@@ -1,7 +1,8 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle, User as UserIcon, BarChart3 } from "lucide-react";
+import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle, User as UserIcon, BarChart3, Star, Zap } from "lucide-react";
 import { collection, query, orderBy, limit, doc } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { Team, Match } from "@/lib/types";
@@ -83,6 +84,34 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
+      {/* Event Identity Banner */}
+      <div className="relative overflow-hidden rounded-[3rem] bg-slate-900 border border-white/5 premium-shadow">
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-primary/10 to-transparent pointer-events-none" />
+        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+        <div className="p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="space-y-4 text-center md:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/20 rounded-full border border-primary/30">
+              <Zap className="w-3.5 h-3.5 text-primary" />
+              <span className="text-[10px] font-black uppercase tracking-widest text-primary">Live Event Active</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter leading-none">
+              Elite <span className="text-primary italic">Champions</span> Cup
+            </h1>
+            <p className="text-slate-400 text-lg font-medium max-w-xl">
+              Official real-time results for the Regional Sports Championship. All data is verified by the ArenaLeader Tabulation Engine.
+            </p>
+          </div>
+          <div className="flex flex-col items-center justify-center p-8 bg-black/40 rounded-[2.5rem] border border-white/5 backdrop-blur-xl min-w-[200px]">
+             <div className="relative">
+               <Trophy className="w-16 h-16 text-amber-500 mb-2 drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
+               <Star className="w-6 h-6 text-primary absolute -top-2 -right-2 animate-pulse" />
+             </div>
+             <p className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em]">Current Leader</p>
+             <p className="text-xl font-black text-white truncate max-w-[150px]">{stats.activeLeader}</p>
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-slate-900/40 p-8 rounded-[2.5rem] border border-white/5">
         <div className="flex items-center gap-6">
           <Avatar className="h-20 w-20 border-4 border-primary/20 shadow-2xl">

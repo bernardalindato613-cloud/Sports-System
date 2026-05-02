@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview AI flow to generate an official tournament summary.
+ * @fileOverview AI flow to generate an official tournament summary for the Elite Champions Cup.
  */
 
 import { ai } from '@/ai/genkit';
@@ -28,17 +29,17 @@ const summaryPrompt = ai.definePrompt({
   name: 'tournamentSummaryPrompt',
   input: { schema: TournamentSummaryInputSchema },
   output: { schema: TournamentSummaryOutputSchema },
-  prompt: `You are a professional sports analyst for ArenaLeader. 
+  prompt: `You are the lead sports analyst for the "Elite Champions Cup" on ArenaLeader. 
   
-Review the following tournament standings and provide a compelling, professional summary of the current rankings.
-Highlight the leaders, mention the competition intensity, and provide a special "Top Performer" note for the team at Rank 1.
+Review the following championship standings and provide a compelling, high-stakes professional summary of the current battle for the trophy.
+Highlight the leaders, the intensity of the title race, and provide a special "Elite Performer" note for the team currently holding Rank 1.
 
 Standings:
 {{#each standings}}
 Rank {{rank}}: {{name}} - {{points}}pts (W:{{wins}} L:{{losses}} D:{{draws}})
 {{/each}}
 
-Format your response as a professional official report summary.`,
+Format your response as a certified official championship report summary.`,
 });
 
 export async function generateTournamentSummary(input: TournamentSummaryInput): Promise<TournamentSummaryOutput> {
