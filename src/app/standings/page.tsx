@@ -4,13 +4,15 @@ import { useState } from "react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { Team, StandingEntry } from "@/lib/types";
 import { collection, query, orderBy } from "firebase/firestore";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Star, ArrowLeft, Printer, Shield, FileText, Sparkles, Loader2 } from "lucide-react";
+import { Trophy, Star, ArrowLeft, Printer, Shield, FileText, Sparkles, Loader2, Swords, BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { generateTournamentSummary, type TournamentSummaryOutput } from "@/ai/flows/tournament-summary-flow";
+import { predictMatchOutcome, type MatchPredictorOutput } from "@/ai/flows/match-predictor-flow";
 import { useToast } from "@/hooks/use-toast";
 
 export default function StandingsPage() {
@@ -20,6 +22,11 @@ export default function StandingsPage() {
   
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiSummary, setAiSummary] = useState<TournamentSummaryOutput | null>(null);
+
+  const [isPredicting, setIsPredicting] = useState(false);
+  const [prediction, setPrediction] = useState<MatchPredictorOutput | null>(null);
+  const [teamAId, setTeamAId] = useState<string>("");
+  const [teamBId, setTeamBId] = useState<string>("");
 
   const teamsQuery = useMemoFirebase(() => 
     query(collection(firestore, "teams"), orderBy("points", "desc")),
@@ -65,6 +72,45 @@ export default function StandingsPage() {
     }
   };
 
+  const handlePredict = async () => {
+    if (!teamAId || !teamBId || teamAId === teamBId) {
+      toast({ title: "Input Error", description: "Please select two different teams.", variant: "destructive" });
+      return;
+    }
+
+    const teamA = teams?.find(t => t.id === teamAId);
+    const teamB = teams?.find(t => t.id === teamBId);
+
+    if (!teamA || !teamB) return;
+
+    setIsPredicting(true);
+    try {
+      const result = await predictMatchOutcome({
+        teamA: {
+          name: teamA.name,
+          points: teamA.points,
+          wins: teamA.wins,
+          losses: teamA.losses,
+          scoreFor: teamA.scoreFor,
+          scoreAgainst: teamA.scoreAgainst
+        },
+        teamB: {
+          name: teamB.name,
+          points: teamB.points,
+          wins: teamB.wins,
+          losses: teamB.losses,
+          scoreFor: teamB.scoreFor,
+          scoreAgainst: teamB.scoreAgainst
+        }
+      });
+      setPrediction(result);
+    } catch (error) {
+      toast({ title: "Prediction Failed", description: "AI engine encountered an error.", variant: "destructive" });
+    } finally {
+      setIsPredicting(false);
+    }
+  };
+
   const backHref = user ? "/dashboard" : "/";
   const backLabel = user ? "Back to Dashboard" : "Back to Home";
 
@@ -105,6 +151,147 @@ export default function StandingsPage() {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 no-print">
+        <div className="lg:col-span-2 space-y-8">
+          {aiSummary && (
+            <Card className="rounded-[2.5rem] border-none bg-primary/10 border border-primary/20 premium-shadow overflow-hidden">
+              <CardContent className="p-8 space-y-4">
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl font-black text-white">AI Tabulation Analysis</h3>
+                </div>
+                <p className="text-slate-300 leading-relaxed font-medium italic">"{aiSummary.summary}"</p>
+                <div className="p-4 bg-primary/20 rounded-2xl border border-primary/30">
+                  <p className="text-xs font-black uppercase text-primary tracking-widest mb-1">Top Performer Insight</p>
+                  <p className="text-white font-bold">{aiSummary.topPerformerNote}</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-slate-900 premium-shadow">
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader className="bg-slate-950 border-b border-slate-800">
+                  <TableRow className="hover:bg-transparent border-0">
+                    <TableHead className="w-20 text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Rank</TableHead>
+                    <TableHead className="font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Participant identity</TableHead>
+                    <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">GP</TableHead>
+                    <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-green-500 py-8">W</TableHead>
+                    <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-red-500 py-8">L</TableHead>
+                    <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-blue-400 py-8">D</TableHead>
+                    <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Points</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {standings.length > 0 ? (
+                    standings.map((team, index) => (
+                      <TableRow key={team.id} className={`group transition-all ${index % 2 === 0 ? "bg-slate-900" : "bg-slate-800/30"} hover:bg-slate-800/50`}>
+                        <TableCell className="text-center py-6">
+                          <div className={`flex items-center justify-center w-10 h-10 mx-auto rounded-xl font-black text-lg ${
+                            index === 0 ? "bg-amber-900/40 text-amber-400 ring-2 ring-amber-900/30" : "bg-slate-800 text-slate-400"
+                          }`}>
+                            {index === 0 ? <Trophy className="w-5 h-5" /> : index + 1}
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-6">
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-slate-800 border border-slate-700">
+                              <Shield className={`w-5 h-5 ${index === 0 ? 'text-amber-500' : 'text-slate-600'}`} />
+                            </div>
+                            <div>
+                              <span className="font-black text-slate-100 text-lg block">{team.name}</span>
+                              {index === 0 && <Badge className="bg-amber-500 hover:bg-amber-600 text-[8px] font-black uppercase px-2 py-0 mt-1">Leader</Badge>}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-center font-bold text-slate-400">{team.gp}</TableCell>
+                        <TableCell className="text-center text-green-500 font-black">{team.wins}</TableCell>
+                        <TableCell className="text-center text-red-500 font-black">{team.losses}</TableCell>
+                        <TableCell className="text-center text-blue-400 font-black">{team.draws}</TableCell>
+                        <TableCell className="text-center py-6">
+                          <span className="text-2xl font-black text-primary tracking-tighter">{team.points}</span>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={7} className="h-64 text-center">
+                        <div className="flex flex-col items-center gap-4 py-20 text-slate-800">
+                          <Star className="w-16 h-16 opacity-10" />
+                          <p className="font-black uppercase tracking-widest text-sm text-slate-600">Awaiting Tabulation</p>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card className="rounded-[2rem] border-none bg-slate-900 border border-white/5 overflow-hidden premium-shadow">
+            <CardHeader className="bg-slate-950/50 border-b border-slate-800 p-6">
+              <CardTitle className="flex items-center gap-3 text-lg font-black text-white uppercase tracking-tight">
+                <BrainCircuit className="text-primary w-5 h-5" />
+                Live Predictor
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-6">
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Team A</label>
+                  <Select onValueChange={setTeamAId}>
+                    <SelectTrigger className="h-12 rounded-xl bg-slate-950 border-slate-800 text-white">
+                      <SelectValue placeholder="Select Team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {teams?.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex justify-center"><Swords className="text-slate-700 w-5 h-5" /></div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Team B</label>
+                  <Select onValueChange={setTeamBId}>
+                    <SelectTrigger className="h-12 rounded-xl bg-slate-950 border-slate-800 text-white">
+                      <SelectValue placeholder="Select Team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {teams?.map(t => <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button 
+                  onClick={handlePredict} 
+                  disabled={isPredicting || !teamAId || !teamBId} 
+                  className="w-full h-12 rounded-xl font-black bg-primary text-white shadow-lg shadow-primary/20"
+                >
+                  {isPredicting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Run Simulation"}
+                </Button>
+              </div>
+
+              {prediction && (
+                <div className="pt-6 border-t border-slate-800 animate-in fade-in slide-in-from-top-4">
+                  <div className="p-4 bg-slate-950 rounded-2xl border border-white/5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge className="bg-primary/20 text-primary border-primary/30 font-black text-[9px] uppercase">Prediction</Badge>
+                      <span className="text-[10px] font-black text-slate-500 uppercase">{prediction.confidenceScore}% Confidence</span>
+                    </div>
+                    <p className="text-xs font-bold text-white leading-relaxed">"{prediction.prediction}"</p>
+                    <div className="pt-2">
+                      <p className="text-[9px] font-black uppercase text-slate-500 mb-1">Expected Winner</p>
+                      <p className="text-lg font-black text-primary">{prediction.predictedWinner}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
       {/* Official Document Header - Only visible in Print */}
       <div className="hidden print:block text-center border-b-2 border-slate-900 pb-8 mb-8">
         <h1 className="text-3xl font-black uppercase tracking-widest text-slate-900">Official Tabulation Report</h1>
@@ -115,90 +302,35 @@ export default function StandingsPage() {
         </div>
       </div>
 
-      {aiSummary && (
-        <Card className="rounded-[2.5rem] border-none bg-primary/10 border border-primary/20 premium-shadow no-print overflow-hidden">
-          <CardContent className="p-8 space-y-4">
-            <div className="flex items-center gap-3">
-              <Sparkles className="w-6 h-6 text-primary" />
-              <h3 className="text-xl font-black text-white">AI Tabulation Analysis</h3>
-            </div>
-            <p className="text-slate-300 leading-relaxed font-medium italic">"{aiSummary.summary}"</p>
-            <div className="p-4 bg-primary/20 rounded-2xl border border-primary/30">
-              <p className="text-xs font-black uppercase text-primary tracking-widest mb-1">Top Performer Insight</p>
-              <p className="text-white font-bold">{aiSummary.topPerformerNote}</p>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card className="rounded-[2.5rem] overflow-hidden border-none shadow-2xl bg-slate-900 premium-shadow print:bg-white print:shadow-none print:border print:border-slate-200">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-slate-950 border-b border-slate-800 print:bg-slate-100 print:border-slate-300">
-              <TableRow className="hover:bg-transparent border-0">
-                <TableHead className="w-20 text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Rank</TableHead>
-                <TableHead className="font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Participant identity</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">GP</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-green-500 py-8">W</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-red-500 py-8">L</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-blue-400 py-8">D</TableHead>
-                <TableHead className="text-center font-black uppercase text-[10px] tracking-[0.2em] text-slate-500 py-8">Points</TableHead>
+      <div className="hidden print:block">
+        <Table className="border border-slate-200">
+          <TableHeader className="bg-slate-100">
+            <TableRow>
+              <TableHead className="font-bold">Rank</TableHead>
+              <TableHead className="font-bold">Team</TableHead>
+              <TableHead className="text-center font-bold">GP</TableHead>
+              <TableHead className="text-center font-bold">W</TableHead>
+              <TableHead className="text-center font-bold">L</TableHead>
+              <TableHead className="text-center font-bold">D</TableHead>
+              <TableHead className="text-center font-bold">Points</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {standings.map((team, index) => (
+              <TableRow key={team.id}>
+                <TableCell className="font-bold">{index + 1}</TableCell>
+                <TableCell className="font-bold">{team.name}</TableCell>
+                <TableCell className="text-center">{team.gp}</TableCell>
+                <TableCell className="text-center">{team.wins}</TableCell>
+                <TableCell className="text-center">{team.losses}</TableCell>
+                <TableCell className="text-center">{team.draws}</TableCell>
+                <TableCell className="text-center font-black">{team.points}</TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {standings.length > 0 ? (
-                standings.map((team, index) => {
-                  return (
-                    <TableRow key={team.id} className={`group transition-all ${index % 2 === 0 ? "bg-slate-900" : "bg-slate-800/30"} hover:bg-slate-800/50 print:bg-white print:border-b print:border-slate-100`}>
-                      <TableCell className="text-center py-6">
-                        <div className={`flex items-center justify-center w-10 h-10 mx-auto rounded-xl font-black text-lg ${
-                          index === 0 ? "bg-amber-900/40 text-amber-400 ring-2 ring-amber-900/30" :
-                          index === 1 ? "bg-slate-800 text-slate-400" :
-                          index === 2 ? "bg-orange-900/40 text-orange-400" : "text-slate-600 font-bold"
-                        } print:bg-slate-100 print:text-slate-900 print:ring-0`}>
-                          {index === 0 ? <Trophy className="w-5 h-5" /> : index + 1}
-                        </div>
-                      </TableCell>
-                      <TableCell className="py-6">
-                        <div className="flex items-center gap-4">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center bg-slate-800 border border-slate-700 no-print`}>
-                            <Shield className={`w-5 h-5 ${index === 0 ? 'text-amber-500' : 'text-slate-600'}`} />
-                          </div>
-                          <div>
-                            <span className="font-black text-slate-100 text-lg md:text-xl block print:text-slate-900">{team.name}</span>
-                            {index === 0 && <Badge className="bg-amber-500 hover:bg-amber-600 text-[8px] font-black uppercase px-2 py-0 mt-1">Leader</Badge>}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center font-bold text-slate-400 print:text-slate-600">{team.gp}</TableCell>
-                      <TableCell className="text-center text-green-500 font-black">{team.wins}</TableCell>
-                      <TableCell className="text-center text-red-500 font-black">{team.losses}</TableCell>
-                      <TableCell className="text-center text-blue-400 font-black">{team.draws}</TableCell>
-                      <TableCell className="text-center py-6">
-                        <span className="text-2xl md:text-3xl font-black text-primary tracking-tighter print:text-slate-900">{team.points}</span>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="h-64 text-center">
-                    <div className="flex flex-col items-center gap-4 py-20 text-slate-800">
-                      <Star className="w-16 h-16 opacity-10" />
-                      <div className="space-y-1">
-                        <p className="font-black uppercase tracking-widest text-sm text-slate-600">Awaiting Tabulation</p>
-                        <p className="text-xs font-medium text-slate-700">Official standings will be generated upon score encoding.</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       
-      {/* Legend & Summary - Visible in Print */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-10 bg-slate-950 rounded-[2.5rem] text-white print:bg-white print:text-slate-900 print:border print:border-slate-200">
         <div className="space-y-6">
           <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Official Legend</h4>
@@ -221,7 +353,6 @@ export default function StandingsPage() {
                 <FileText className="w-4 h-4" />
                 <span className="text-xs font-bold">Generated by ArenaLeader Automated Tabulation Engine v1.0</span>
               </div>
-              <p className="text-[8px] text-slate-700 font-medium">Calculations verified for 100% precision and audit readiness.</p>
             </div>
           </div>
         </div>

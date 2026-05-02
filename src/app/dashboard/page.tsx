@@ -1,8 +1,7 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle, User as UserIcon } from "lucide-react";
+import { Trophy, Users, Swords, Clock, ChevronRight, Calculator, FileCheck, ShieldAlert, PlusCircle, UserCheck, ShieldCheck, AlertTriangle, User as UserIcon, BarChart3 } from "lucide-react";
 import { collection, query, orderBy, limit, doc } from "firebase/firestore";
 import { useFirestore, useCollection, useMemoFirebase, useUser, useDoc } from "@/firebase";
 import { Team, Match } from "@/lib/types";
@@ -11,6 +10,8 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Cell } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
 const AUTHORIZED_ADMIN_EMAIL = "admin@Sports.com";
 
@@ -51,6 +52,11 @@ export default function DashboardPage() {
     totalMatches: recentMatches?.length || 0,
     activeLeader: topTeams?.[0]?.name || "None"
   };
+
+  const chartData = topTeams?.map(team => ({
+    name: team.name,
+    points: team.points
+  })) || [];
 
   const getTeamName = (id: string) => allTeams?.find(t => t.id === id)?.name || "Unknown";
 
@@ -215,84 +221,127 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
-          <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-2 rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
+          <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8 flex flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-3 text-2xl font-black text-white">
-              <Calculator className="text-primary w-8 h-8" />
-              Real-time Standings
+              <BarChart3 className="text-primary w-8 h-8" />
+              Performance Analytics
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8">
-            <div className="space-y-4">
-              {topTeams && topTeams.length > 0 ? (
-                topTeams.map((team, index) => (
-                  <div key={team.id} className="group flex items-center justify-between p-6 rounded-2xl bg-slate-800/30 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all duration-300">
-                    <div className="flex items-center gap-6">
-                      <div className={`flex items-center justify-center w-12 h-12 rounded-2xl font-black text-xl ${
-                        index === 0 ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20" : "bg-slate-950 text-slate-500 border border-white/5"
-                      }`}>
-                        {index + 1}
-                      </div>
-                      <div>
-                        <span className="text-xl font-bold text-white group-hover:text-primary transition-colors">{team.name}</span>
-                        <div className="flex gap-3 text-[10px] uppercase font-black text-slate-500 mt-0.5 tracking-tight">
-                          <span>Verified Wins: {team.wins}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-3xl font-black text-primary">{team.points}</div>
-                      <div className="text-[10px] uppercase font-black text-slate-500 tracking-widest">Total Pts</div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="py-20 text-center">
-                  <p className="text-slate-600 font-bold uppercase tracking-widest">No results found for tabulation.</p>
-                </div>
-              )}
+            <div className="h-[300px] w-full">
+              <ChartContainer config={{
+                points: { label: "Points", color: "hsl(var(--primary))" }
+              }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData}>
+                    <XAxis 
+                      dataKey="name" 
+                      stroke="#475569" 
+                      fontSize={10} 
+                      fontWeight="bold" 
+                      axisLine={false} 
+                      tickLine={false}
+                    />
+                    <YAxis 
+                      stroke="#475569" 
+                      fontSize={10} 
+                      fontWeight="bold" 
+                      axisLine={false} 
+                      tickLine={false}
+                    />
+                    <Tooltip content={<ChartTooltipContent hideLabel />} />
+                    <Bar 
+                      dataKey="points" 
+                      radius={[10, 10, 0, 0]}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "#1e293b"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
             </div>
           </CardContent>
         </Card>
 
         <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
           <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8">
-            <CardTitle className="flex items-center gap-3 text-2xl font-black text-white">
-              <Clock className="text-indigo-400 w-8 h-8" />
-              Latest Result Trace
+            <CardTitle className="flex items-center gap-3 text-xl font-black text-white">
+              <Clock className="text-indigo-400 w-6 h-6" />
+              Latest Trace
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-8">
+          <CardContent className="p-6">
             <div className="space-y-4">
               {recentMatches && recentMatches.length > 0 ? (
-                recentMatches.map((match) => (
-                  <div key={match.id} className="flex items-center justify-between p-6 rounded-2xl border border-white/5 bg-slate-950 hover:bg-slate-900 transition-all">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-6 text-md font-bold text-slate-300">
-                        <span className="flex-1 text-right truncate">{getTeamName(match.teamAId)}</span>
-                        <div className="flex items-center gap-3 bg-slate-900 border border-slate-800 text-white px-5 py-2 rounded-2xl font-mono text-xl font-black">
-                          <span className={match.scoreA > match.scoreB ? "text-primary" : ""}>{match.scoreA}</span>
-                          <span className="text-slate-800">:</span>
-                          <span className={match.scoreB > match.scoreA ? "text-primary" : ""}>{match.scoreB}</span>
-                        </div>
-                        <span className="flex-1 text-left truncate">{getTeamName(match.teamBId)}</span>
+                recentMatches.slice(0, 4).map((match) => (
+                  <div key={match.id} className="p-4 rounded-2xl border border-white/5 bg-slate-950/50">
+                    <div className="flex items-center justify-between text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">
+                      <span>{match.date}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 font-bold text-white text-sm">
+                      <span className="truncate flex-1 text-right">{getTeamName(match.teamAId)}</span>
+                      <div className="px-3 py-1 bg-slate-900 rounded-lg text-primary font-mono font-black">
+                        {match.scoreA}:{match.scoreB}
                       </div>
-                      <p className="text-center text-[10px] text-slate-500 mt-3 font-black uppercase tracking-[0.2em]">{match.date}</p>
+                      <span className="truncate flex-1">{getTeamName(match.teamBId)}</span>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="flex flex-col items-center justify-center py-24 text-slate-800">
-                  <Swords className="w-16 h-16 mb-6 opacity-10" />
-                  <p className="font-bold uppercase tracking-widest text-slate-700">Awaiting first encoding...</p>
+                <div className="py-20 text-center opacity-20">
+                  <Swords className="w-12 h-12 mx-auto mb-4" />
+                  <p className="text-xs font-black uppercase tracking-widest">Awaiting First Match</p>
                 </div>
               )}
             </div>
           </CardContent>
         </Card>
       </div>
+
+      <Card className="rounded-[2.5rem] border-none premium-shadow bg-slate-900 overflow-hidden border border-white/5">
+        <CardHeader className="border-b border-slate-800 bg-slate-900/50 p-8">
+          <CardTitle className="flex items-center gap-3 text-2xl font-black text-white">
+            <Calculator className="text-primary w-8 h-8" />
+            Live Ranking Tabulation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {topTeams && topTeams.length > 0 ? (
+              topTeams.map((team, index) => (
+                <div key={team.id} className="group flex items-center justify-between p-6 rounded-2xl bg-slate-800/30 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all duration-300">
+                  <div className="flex items-center gap-6">
+                    <div className={`flex items-center justify-center w-12 h-12 rounded-2xl font-black text-xl ${
+                      index === 0 ? "bg-amber-500 text-black shadow-lg shadow-amber-500/20" : "bg-slate-950 text-slate-500 border border-white/5"
+                    }`}>
+                      {index + 1}
+                    </div>
+                    <div>
+                      <span className="text-xl font-bold text-white group-hover:text-primary transition-colors">{team.name}</span>
+                      <div className="flex gap-3 text-[10px] uppercase font-black text-slate-500 mt-0.5 tracking-tight">
+                        <span>Wins: {team.wins}</span>
+                        <span>Losses: {team.losses}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-3xl font-black text-primary">{team.points}</div>
+                    <div className="text-[10px] uppercase font-black text-slate-500 tracking-widest">Points</div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-2 py-20 text-center">
+                <p className="text-slate-600 font-bold uppercase tracking-widest">No results found for tabulation.</p>
+              </div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
-
