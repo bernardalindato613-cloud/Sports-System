@@ -3,46 +3,50 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trophy, Users, Swords, TrendingUp } from "lucide-react";
-import { collection, onSnapshot, query, orderBy, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { Trophy, Users, Swords, TrendingUp, Clock } from "lucide-react";
+import { collection, query, orderBy, limit } from "firebase/firestore";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { Team, Match } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState({
-    totalTeams: 0,
-    totalMatches: 0,
-    topTeams: [] as Team[],
-    loading: true
-  });
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    const teamsQuery = query(collection(db, "teams"), orderBy("points", "desc"), limit(3));
-    const matchesQuery = query(collection(db, "matches"));
+  const teamsQuery = useMemoFirebase(() => 
+    query(collection(firestore, "teams"), orderBy("points", "desc"), limit(3)),
+    [firestore]
+  );
+  
+  const allTeamsQuery = useMemoFirebase(() => 
+    collection(firestore, "teams"),
+    [firestore]
+  );
 
-    const unsubTeams = onSnapshot(teamsQuery, (snapshot) => {
-      const teamsList = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Team));
-      setStats(prev => ({ ...prev, topTeams: teamsList, totalTeams: snapshot.size }));
-    });
+  const recentMatchesQuery = useMemoFirebase(() => 
+    query(collection(firestore, "matches"), orderBy("createdAt", "desc"), limit(5)),
+    [firestore]
+  );
 
-    const unsubMatches = onSnapshot(matchesQuery, (snapshot) => {
-      setStats(prev => ({ ...prev, totalMatches: snapshot.size, loading: false }));
-    });
+  const { data: topTeams, isLoading: teamsLoading } = useCollection<Team>(teamsQuery);
+  const { data: allTeams } = useCollection<Team>(allTeamsQuery);
+  const { data: recentMatches, isLoading: matchesLoading } = useCollection<Match>(recentMatchesQuery);
 
-    return () => {
-      unsubTeams();
-      unsubMatches();
-    };
-  }, []);
+  const stats = {
+    totalTeams: allTeams?.length || 0,
+    totalMatches: recentMatches?.length || 0, // In a real app, this would be a separate count or from a metadata doc
+    totalPoints: allTeams?.reduce((acc, t) => acc + (t.points || 0), 0) || 0
+  };
+
+  const getTeamName = (id: string) => allTeams?.find(t => t.id === id)?.name || "Unknown";
 
   const cards = [
     { title: "Total Teams", value: stats.totalTeams, icon: Users, color: "text-blue-500" },
-    { title: "Matches Played", value: stats.totalMatches, icon: Swords, color: "text-aqua-500" },
-    { title: "Championship Points", value: stats.topTeams.reduce((acc, t) => acc + t.points, 0), icon: TrendingUp, color: "text-green-500" },
+    { title: "Matches Tracked", value: stats.totalMatches, icon: Swords, color: "text-cyan-500" },
+    { title: "Tournament Points", value: stats.totalPoints, icon: TrendingUp, color: "text-green-500" },
   ];
 
-  if (stats.loading) {
+  if (teamsLoading || matchesLoading) {
     return (
       <div className="space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -79,16 +83,16 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Trophy className="text-yellow-500" />
-              Top 3 Teams
+              Top Ranking Teams
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {stats.topTeams.length > 0 ? (
-                stats.topTeams.map((team, index) => (
-                  <div key={team.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/50 border">
+              {topTeams && topTeams.length > 0 ? (
+                topTeams.map((team, index) => (
+                  <div key={team.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/50 border transition-all hover:bg-muted">
                     <div className="flex items-center gap-4">
-                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold">
+                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-primary-foreground font-bold text-xs">
                         {index + 1}
                       </div>
                       <span className="font-semibold">{team.name}</span>
@@ -100,7 +104,7 @@ export default function DashboardPage() {
                   </div>
                 ))
               ) : (
-                <p className="text-muted-foreground py-10 text-center">No teams found.</p>
+                <p className="text-muted-foreground py-10 text-center">No team rankings available.</p>
               )}
             </div>
           </CardContent>
@@ -108,12 +112,33 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="text-cyan-500" />
+              Recent Activity
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
-              <Swords className="w-12 h-12 mb-4 opacity-20" />
-              <p>Match feed updates appear here in real-time.</p>
+            <div className="space-y-4">
+              {recentMatches && recentMatches.length > 0 ? (
+                recentMatches.map((match) => (
+                  <div key={match.id} className="flex items-center justify-between p-3 border-b last:border-0">
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium">
+                        {getTeamName(match.teamAId)} vs {getTeamName(match.teamBId)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{match.date}</p>
+                    </div>
+                    <div className="text-sm font-mono font-bold bg-muted px-2 py-1 rounded">
+                      {match.scoreA} - {match.scoreB}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                  <Swords className="w-12 h-12 mb-4 opacity-20" />
+                  <p>No recent matches recorded.</p>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

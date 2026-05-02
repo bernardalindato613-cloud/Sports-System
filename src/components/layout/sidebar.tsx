@@ -2,17 +2,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutDashboard, 
   Users, 
   Trophy, 
   Swords, 
-  Settings,
   LogOut
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -23,6 +25,19 @@ const navItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      toast({ title: "Logged Out", description: "You have been safely signed out." });
+      router.push("/");
+    } catch (error) {
+      toast({ title: "Logout Failed", variant: "destructive" });
+    }
+  };
 
   return (
     <div className="flex flex-col w-64 border-r bg-card h-screen sticky top-0">
@@ -39,7 +54,7 @@ export function DashboardSidebar() {
           return (
             <Link key={item.name} href={item.href}>
               <span className={cn(
-                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md cursor-pointer transition-colors",
                 isActive 
                   ? "bg-primary text-primary-foreground" 
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -53,7 +68,11 @@ export function DashboardSidebar() {
       </nav>
 
       <div className="p-4 border-t space-y-2">
-        <Button variant="ghost" className="w-full justify-start text-muted-foreground hover:text-destructive">
+        <Button 
+          variant="ghost" 
+          className="w-full justify-start text-muted-foreground hover:text-destructive transition-all"
+          onClick={handleLogout}
+        >
           <LogOut className="w-5 h-5 mr-3" />
           Logout
         </Button>
